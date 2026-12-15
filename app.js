@@ -138,7 +138,6 @@
   function render() {
     const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', sport: 'Ma routine sportive', stats: 'Statistiques' };
     if (view === 'week') viewTitle.textContent = weekMode === 'avec' ? 'Semaine avec enfants' : 'Semaine sans enfants';
-    else if (view === 'sport') viewTitle.textContent = sportMode === 'avec' ? 'Sport avec enfants' : 'Sport sans enfants';
     else viewTitle.textContent = titles[view];
 
     viewSubtitle.textContent = '';
@@ -245,10 +244,6 @@
       </div>`).join('');
 
     main.innerHTML = `
-      <div class="seg">
-        <button type="button" class="seg-btn ${sportMode === 'avec' ? 'active' : ''}" data-sport-mode="avec">Avec les enfants</button>
-        <button type="button" class="seg-btn ${sportMode === 'sans' ? 'active' : ''}" data-sport-mode="sans">Sans les enfants</button>
-      </div>
       <div class="week-table">
         <div class="wk-row wk-header">
           <div class="wk-head-cell name-col">Exercice</div>
@@ -258,7 +253,7 @@
       </div>
       <h3 class="sport-subtitle">Mes exercices</h3>
       <div class="sport-manage">${manageList}</div>
-      <p class="wk-help">Touchez une case pour placer l'exercice dans la journée. Touchez le nom d'un exercice pour le modifier. Ce tableau est celui des semaines ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants — basculez en haut pour remplir l'autre modèle, indépendant.</p>`;
+      <p class="wk-help">Touchez une case pour placer l'exercice dans la journée. Touchez le nom d'un exercice pour le modifier. Cette routine sportive est la même toutes les semaines, avec ou sans les enfants.</p>`;
   }
 
   function renderToday() {
@@ -565,13 +560,6 @@
       } else {
         sportPlan[mode][day][sportChip.dataset.h] = 1;
       }
-      save();
-      render();
-      return;
-    }
-    const sportSeg = e.target.closest('[data-sport-mode]');
-    if (sportSeg) {
-      sportMode = sportSeg.dataset.sportMode;
       save();
       render();
       return;
