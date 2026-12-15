@@ -6,6 +6,7 @@
   const PLAN_KEY = 'ma-routine-plan';
   const SPORTS_KEY = 'ma-routine-sports';
   const SPORT_PLAN_KEY = 'ma-routine-sport-plan';
+  const SPORT_MODE_KEY = 'ma-routine-sport-mode';
   const SUNDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
   const DAYS_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
@@ -22,7 +23,7 @@
   let weekMode = 'avec';
   let sports = load(SPORTS_KEY, []);
   let sportPlan = load(SPORT_PLAN_KEY, { avec: {}, sans: {} });
-  let sportMode = 'avec';
+  let sportMode = load(SPORT_MODE_KEY, 'avec');
   let sportEditingId = null;
   let sportEmoji = SPORT_EMOJIS[0];
   let sportColor = COLORS[0];
@@ -65,6 +66,7 @@
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
     localStorage.setItem(SPORTS_KEY, JSON.stringify(sports));
     localStorage.setItem(SPORT_PLAN_KEY, JSON.stringify(sportPlan));
+    localStorage.setItem(SPORT_MODE_KEY, JSON.stringify(sportMode));
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -136,6 +138,7 @@
   function render() {
     const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', sport: 'Ma routine sportive', stats: 'Statistiques' };
     if (view === 'week') viewTitle.textContent = weekMode === 'avec' ? 'Semaine avec enfants' : 'Semaine sans enfants';
+    else if (view === 'sport') viewTitle.textContent = sportMode === 'avec' ? 'Sport avec enfants' : 'Sport sans enfants';
     else viewTitle.textContent = titles[view];
 
     viewSubtitle.textContent = '';
@@ -217,23 +220,21 @@
       return;
     }
     const modePlan = sportPlan[sportMode] || {};
-    const today = new Date().getDay();
+    const headCells = dayHeaderCells();
 
-    const dayCards = WEEK_DAYS.map((d, i) => {
-      const planned = sports.filter((s) => modePlan[d] && modePlan[d][s.id]);
-      const chips = sports.map((s) => {
+    const rows = sports.map((s) => {
+      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][s.id]).length;
+      const cells = WEEK_DAYS.map((d) => {
         const on = Boolean(modePlan[d] && modePlan[d][s.id]);
-        return `<button type="button" class="sport-chip ${on ? 'on' : ''}" style="--habit-color:${s.color}" data-sport-chip="1" data-h="${s.id}" data-d="${d}">${on ? '✓ ' : ''}${s.emoji} ${esc(s.name)}</button>`;
+        return `<div class="wk-cell ${on ? 'on' : ''}" data-sport-cell="1" data-h="${s.id}" data-d="${d}" data-m="${sportMode}" role="button" aria-label="${esc(s.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
       }).join('');
       return `
-      <div class="day-card ${d === today ? 'today' : ''}">
-        <div class="day-card-head">
-          <span class="day-dot" style="background:${DAY_COLORS[i]}"></span>
-          <span class="day-name">${DAY_NAMES[d]}</span>
-          ${d === today ? '<span class="day-today-badge">aujourd\u2019hui</span>' : ''}
-          <span class="day-count">${planned.length} activité${planned.length > 1 ? 's' : ''}</span>
+      <div class="wk-row" style="--habit-color:${s.color}">
+        <div class="wk-name" data-edit-sport="${s.id}" role="button">
+          <span class="nm">${s.emoji} ${esc(s.name)}</span>
+          <span class="cnt">${count}/7${s.duration ? ` · ${s.duration} min` : ''}</span>
         </div>
-        <div class="chip-row">${chips}</div>
+        ${cells}
       </div>`;
     }).join('');
 
@@ -248,10 +249,16 @@
         <button type="button" class="seg-btn ${sportMode === 'avec' ? 'active' : ''}" data-sport-mode="avec">Avec les enfants</button>
         <button type="button" class="seg-btn ${sportMode === 'sans' ? 'active' : ''}" data-sport-mode="sans">Sans les enfants</button>
       </div>
-      ${dayCards}
-      <h3 class="sport-subtitle">Mes activités sportives</h3>
+      <div class="week-table">
+        <div class="wk-row wk-header">
+          <div class="wk-head-cell name-col">Exercice</div>
+          ${headCells}
+        </div>
+        ${rows}
+      </div>
+      <h3 class="sport-subtitle">Mes exercices</h3>
       <div class="sport-manage">${manageList}</div>
-      <p class="wk-help">Touchez un exercice dans une journée pour l'ajouter ou le retirer de ce jour. Touchez ✏️ pour modifier une activité. Ces journées types s'appliquent à toutes les semaines ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants.</p>`;
+      <p class="wk-help">Touchez une case pour placer l'exercice dans la journée. Touchez le nom d'un exercice pour le modifier. Ce tableau est celui des semaines ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants — basculez en haut pour remplir l'autre modèle, indépendant.</p>`;
   }
 
   function renderToday() {
@@ -565,6 +572,23 @@
     const sportSeg = e.target.closest('[data-sport-mode]');
     if (sportSeg) {
       sportMode = sportSeg.dataset.sportMode;
+      save();
+      render();
+      return;
+    }
+    const sportCell = e.target.closest('[data-sport-cell]');
+    if (sportCell) {
+      const mode = sportCell.dataset.m || sportMode;
+      const day = sportCell.dataset.d;
+      if (!sportPlan[mode]) sportPlan[mode] = {};
+      if (!sportPlan[mode][day]) sportPlan[mode][day] = {};
+      if (sportPlan[mode][day][sportCell.dataset.h]) {
+        delete sportPlan[mode][day][sportCell.dataset.h];
+        if (Object.keys(sportPlan[mode][day]).length === 0) delete sportPlan[mode][day];
+      } else {
+        sportPlan[mode][day][sportCell.dataset.h] = 1;
+      }
+      save();
       render();
       return;
     }
