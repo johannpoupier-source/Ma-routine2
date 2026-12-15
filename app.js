@@ -4,17 +4,26 @@
   const HABITS_KEY = 'ma-routine-habits';
   const CHECKS_KEY = 'ma-routine-checks';
   const PLAN_KEY = 'ma-routine-plan';
+  const SPORTS_KEY = 'ma-routine-sports';
+  const SPORT_PLAN_KEY = 'ma-routine-sport-plan';
   const SUNDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
   const DAYS_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
 
   const EMOJIS = ['📚', '🏃', '💧', '🧘', '💪', '🥗', '😴', '✍️', '🎸', '🧹', '💊', '🌞'];
+  const SPORT_EMOJIS = ['🏃', '💪', '🚴', '🧘', '🥊', '⛹️', '🏊', '🤸', '⚽', '🏀', '🎾', '🧗'];
   const COLORS = ['#7c5cfc', '#4dd9a6', '#ff9f43', '#ff6b7a', '#4db8ff', '#f472b6'];
 
   let habits = load(HABITS_KEY, []);
   let checks = load(CHECKS_KEY, {});
   let plan = load(PLAN_KEY, { avec: {}, sans: {} });
   let weekMode = 'avec';
+  let sports = load(SPORTS_KEY, []);
+  let sportPlan = load(SPORT_PLAN_KEY, { avec: {}, sans: {} });
+  let sportMode = 'avec';
+  let sportEditingId = null;
+  let sportEmoji = SPORT_EMOJIS[0];
+  let sportColor = COLORS[0];
   let view = 'today';
   let editingId = null;
   let draftEmoji = EMOJIS[0];
@@ -31,6 +40,13 @@
   const deleteBtn = document.getElementById('deleteBtn');
   const cancelBtn = document.getElementById('cancelBtn');
   const toast = document.getElementById('toast');
+  const sportDialog = document.getElementById('sportDialog');
+  const sportDialogTitle = document.getElementById('sportDialogTitle');
+  const sportForm = document.getElementById('sportForm');
+  const sportName = document.getElementById('sportName');
+  const sportDuration = document.getElementById('sportDuration');
+  const sportDeleteBtn = document.getElementById('sportDeleteBtn');
+  const sportCancelBtn = document.getElementById('sportCancelBtn');
 
   function load(key, fallback) {
     try {
@@ -45,6 +61,8 @@
     localStorage.setItem(HABITS_KEY, JSON.stringify(habits));
     localStorage.setItem(CHECKS_KEY, JSON.stringify(checks));
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
+    localStorage.setItem(SPORTS_KEY, JSON.stringify(sports));
+    localStorage.setItem(SPORT_PLAN_KEY, JSON.stringify(sportPlan));
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -114,7 +132,7 @@
   /* ===== Rendu ===== */
 
   function render() {
-    const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', stats: 'Statistiques' };
+    const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', sport: 'Ma routine sportive', stats: 'Statistiques' };
     if (view === 'week') viewTitle.textContent = weekMode === 'avec' ? 'Semaine avec enfants' : 'Semaine sans enfants';
     else viewTitle.textContent = titles[view];
 
@@ -123,6 +141,7 @@
     if (view === 'today') renderToday();
     else if (view === 'habits') renderManage();
     else if (view === 'week') renderWeek();
+    else if (view === 'sport') renderSport();
     else renderStats();
 
     document.querySelectorAll('.tab').forEach((t) => {
@@ -173,6 +192,51 @@
         ${rows}
       </div>
       <p class="wk-help">Touchez une case pour placer cette habitude dans la journée (recto = programmée). Ce planning s'applique à toutes les semaines ${weekMode === 'avec' ? 'avec' : 'sans'} les enfants, sans date ni calendrier.</p>`;
+  }
+
+  function renderSport() {
+    if (sports.length === 0) {
+      main.innerHTML = `
+        <div class="empty-state">
+          <div class="big">🏃</div>
+          <h2>Ma routine sportive</h2>
+          <p>Appuyez sur <strong>+</strong> pour ajouter vos activités sportives, puis placez-les dans vos journées, avec ou sans les enfants.</p>
+        </div>`;
+      return;
+    }
+    const modePlan = sportPlan[sportMode] || {};
+    const headCells = WEEK_DAYS.map((d) =>
+      `<div class="wk-head-cell">${DAYS_FR[d]}</div>`).join('');
+
+    const rows = sports.map((s) => {
+      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][s.id]).length;
+      const cells = WEEK_DAYS.map((d) => {
+        const on = Boolean(modePlan[d] && modePlan[d][s.id]);
+        return `<div class="wk-cell ${on ? 'on' : ''}" data-sport-cell="1" data-h="${s.id}" data-d="${d}" data-m="${sportMode}" role="button" aria-label="${esc(s.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
+      }).join('');
+      return `
+      <div class="wk-row" style="--habit-color:${s.color}">
+        <div class="wk-name" data-edit-sport="${s.id}" role="button">
+          <span class="nm">${s.emoji} ${esc(s.name)}</span>
+          <span class="cnt">${count}/7${s.duration ? ` · ${s.duration} min` : ''}</span>
+        </div>
+        ${cells}
+      </div>`;
+    }).join('');
+
+    main.innerHTML = `
+      <div class="seg">
+        <button type="button" class="seg-btn ${sportMode === 'avec' ? 'active' : ''}" data-sport-mode="avec">Avec les enfants</button>
+        <button type="button" class="seg-btn ${sportMode === 'sans' ? 'active' : ''}" data-sport-mode="sans">Sans les enfants</button>
+      </div>
+      <div class="week-table">
+        <div class="wk-row wk-header">
+          <div class="wk-head-cell name-col">Activité</div>
+          ${headCells}
+        </div>
+        ${rows}
+      </div>
+      <p class="wk-help">Touchez une case pour placer l'activité dans la journée, et le nom de l'activité pour la modifier ou la supprimer. Votre routine sportive ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants s'applique à toutes les semaines du même type.</p>`;
   }
 
   function renderToday() {
@@ -295,6 +359,40 @@
       ${habitBlocks}`;
   }
 
+  /* ===== Dialog sport ===== */
+
+  function buildSportEmojiPicker() {
+    document.getElementById('sportEmojiPicker').innerHTML = SPORT_EMOJIS.map((e) => `
+      <button type="button" class="emoji-opt ${e === sportEmoji ? 'selected' : ''}" data-sport-emoji="${e}">${e}</button>
+    `).join('');
+  }
+
+  function buildSportColorPicker() {
+    document.getElementById('sportColorPicker').innerHTML = COLORS.map((c) => `
+      <button type="button" class="color-opt ${c === sportColor ? 'selected' : ''}" data-sport-color="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>
+    `).join('');
+  }
+
+  function openSportDialog(sport) {
+    sportEditingId = sport ? sport.id : null;
+    sportDialogTitle.textContent = sport ? "Modifier l'activité" : 'Nouvelle activité sportive';
+    document.getElementById('sportSaveBtn').textContent = sport ? 'Enregistrer' : 'Ajouter';
+    sportName.value = sport ? sport.name : '';
+    sportDuration.value = sport && sport.duration ? sport.duration : '';
+    sportEmoji = sport ? sport.emoji : SPORT_EMOJIS[0];
+    sportColor = sport ? sport.color : COLORS[0];
+    sportDeleteBtn.classList.toggle('hidden', !sport);
+    buildSportEmojiPicker();
+    buildSportColorPicker();
+    sportDialog.showModal();
+    sportName.focus();
+  }
+
+  function closeSportDialog() {
+    sportDialog.close();
+    sportEditingId = null;
+  }
+
   /* ===== Dialog ===== */
 
   function buildEmojiPicker() {
@@ -330,8 +428,12 @@
 
   /* ===== Événements ===== */
 
-  addBtn.addEventListener('click', () => openDialog(null));
+  addBtn.addEventListener('click', () => {
+    if (view === 'sport') openSportDialog(null);
+    else openDialog(null);
+  });
   cancelBtn.addEventListener('click', closeDialog);
+  sportCancelBtn.addEventListener('click', closeSportDialog);
 
   habitForm.addEventListener('click', (e) => {
     const emojiBtn = e.target.closest('[data-emoji]');
@@ -379,7 +481,83 @@
     render();
   });
 
+  sportForm.addEventListener('click', (e) => {
+    const emojiBtn = e.target.closest('[data-sport-emoji]');
+    if (emojiBtn) {
+      sportEmoji = emojiBtn.dataset.sportEmoji;
+      buildSportEmojiPicker();
+      return;
+    }
+    const colorBtn = e.target.closest('[data-sport-color]');
+    if (colorBtn) {
+      sportColor = colorBtn.dataset.sportColor;
+      buildSportColorPicker();
+    }
+  });
+
+  sportForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = sportName.value.trim();
+    if (!name) return;
+    const duration = sportDuration.value ? Math.min(600, Math.max(1, parseInt(sportDuration.value, 10))) : null;
+    if (sportEditingId) {
+      const sport = sports.find((s) => s.id === sportEditingId);
+      if (sport) Object.assign(sport, { name, emoji: sportEmoji, color: sportColor, duration });
+      showToast('Activité mise à jour');
+    } else {
+      sports.push({
+        id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        emoji: sportEmoji,
+        color: sportColor,
+        duration,
+      });
+      showToast('Activité sportive ajoutée 🎉');
+    }
+    save();
+    closeSportDialog();
+    render();
+  });
+
+  sportDeleteBtn.addEventListener('click', () => {
+    if (!sportEditingId) return;
+    sports = sports.filter((s) => s.id !== sportEditingId);
+    Object.values(sportPlan).forEach((mode) => {
+      Object.values(mode).forEach((day) => delete day[sportEditingId]);
+    });
+    save();
+    closeSportDialog();
+    render();
+  });
+
   main.addEventListener('click', (e) => {
+    const sportCell = e.target.closest('[data-sport-cell]');
+    if (sportCell) {
+      const mode = sportCell.dataset.m || sportMode;
+      const day = sportCell.dataset.d;
+      if (!sportPlan[mode]) sportPlan[mode] = {};
+      if (!sportPlan[mode][day]) sportPlan[mode][day] = {};
+      if (sportPlan[mode][day][sportCell.dataset.h]) {
+        delete sportPlan[mode][day][sportCell.dataset.h];
+        if (Object.keys(sportPlan[mode][day]).length === 0) delete sportPlan[mode][day];
+      } else {
+        sportPlan[mode][day][sportCell.dataset.h] = 1;
+      }
+      save();
+      render();
+      return;
+    }
+    const sportSeg = e.target.closest('[data-sport-mode]');
+    if (sportSeg) {
+      sportMode = sportSeg.dataset.sportMode;
+      render();
+      return;
+    }
+    const editSportBtn = e.target.closest('[data-edit-sport]');
+    if (editSportBtn) {
+      openSportDialog(sports.find((s) => s.id === editSportBtn.dataset.editSport));
+      return;
+    }
     const cell = e.target.closest('.wk-cell');
     if (cell) {
       const mode = cell.dataset.m || weekMode;

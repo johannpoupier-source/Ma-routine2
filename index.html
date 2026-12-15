@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div id="app">
@@ -28,6 +28,10 @@
       <button class="tab active" data-view="today">
         <span class="tab-icon">✅</span>
         <span class="tab-label">Aujourd'hui</span>
+      </button>
+      <button class="tab" data-view="sport">
+        <span class="tab-icon">🏃</span>
+        <span class="tab-label">Sport</span>
       </button>
       <button class="tab" data-view="habits">
         <span class="tab-icon">🎯</span>
@@ -71,9 +75,41 @@
     </form>
   </dialog>
 
+  <dialog id="sportDialog" class="dialog">
+    <form method="dialog" id="sportForm">
+      <h2 id="sportDialogTitle">Nouvelle activité sportive</h2>
+
+      <label class="field">
+        <span>Nom de l'activité</span>
+        <input type="text" id="sportName" placeholder="Ex. Course à pied, Pompes…" required maxlength="60" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Emoji</span>
+        <div id="sportEmojiPicker" class="emoji-picker"></div>
+      </label>
+
+      <label class="field">
+        <span>Couleur</span>
+        <div id="sportColorPicker" class="color-picker"></div>
+      </label>
+
+      <label class="field">
+        <span>Durée en minutes (facultatif)</span>
+        <input type="number" id="sportDuration" min="1" max="600" inputmode="numeric" placeholder="Ex. 30" />
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" id="sportDeleteBtn" class="btn danger hidden">Supprimer</button>
+        <button type="button" id="sportCancelBtn" class="btn">Annuler</button>
+        <button type="submit" id="sportSaveBtn" class="btn primary">Ajouter</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
