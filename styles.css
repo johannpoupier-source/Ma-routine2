@@ -215,6 +215,19 @@ main { flex: 1; padding: 4px 16px 120px; }
   color: var(--text);
 }
 .sport-chip:active { transform: scale(0.96); }
+.wk-empty {
+  grid-column: 1 / -1;
+  padding: 16px 12px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.sport-add {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  font-size: 0.95rem;
+}
 .sport-subtitle { font-size: 0.85rem; color: var(--text-dim); margin: 18px 2px 8px; font-weight: 600; }
 .sport-manage { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .sport-manage-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; }

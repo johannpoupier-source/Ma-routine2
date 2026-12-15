@@ -209,15 +209,6 @@
   }
 
   function renderSport() {
-    if (sports.length === 0) {
-      main.innerHTML = `
-        <div class="empty-state">
-          <div class="big">🏃</div>
-          <h2>Ma routine sportive</h2>
-          <p>Appuyez sur <strong>+</strong> pour ajouter vos activités sportives, puis placez-les dans vos journées, avec ou sans les enfants.</p>
-        </div>`;
-      return;
-    }
     const modePlan = sportPlan[sportMode] || {};
     const headCells = dayHeaderCells();
 
@@ -249,10 +240,11 @@
           <div class="wk-head-cell name-col">Exercice</div>
           ${headCells}
         </div>
-        ${rows}
+        ${rows || `<div class="wk-row"><div class="wk-empty">Aucun exercice pour l'instant — écrivez le premier ci-dessous 👇</div></div>`}
       </div>
-      <h3 class="sport-subtitle">Mes exercices</h3>
-      <div class="sport-manage">${manageList}</div>
+      <button type="button" class="btn primary sport-add" data-sport-add="1">＋ Écrire un exercice</button>
+      ${sports.length ? `<h3 class="sport-subtitle">Mes exercices</h3>
+      <div class="sport-manage">${manageList}</div>` : ''}
       <p class="wk-help">Touchez une case pour placer l'exercice dans la journée. Touchez le nom d'un exercice pour le modifier. Cette routine sportive est la même toutes les semaines, avec ou sans les enfants.</p>`;
   }
 
@@ -548,6 +540,10 @@
   });
 
   main.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sport-add]')) {
+      openSportDialog(null);
+      return;
+    }
     const sportChip = e.target.closest('[data-sport-chip]');
     if (sportChip) {
       const mode = sportMode;
