@@ -170,6 +170,58 @@ main { flex: 1; padding: 4px 16px 120px; }
 }
 .icon-btn:active { transform: scale(0.93); }
 
+/* ===== Page sport ===== */
+
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 0 2px 12px;
+}
+.day-card.today { border-color: var(--accent); }
+.day-card-head { display: flex; align-items: center; gap: 8px; }
+.day-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.day-name { font-weight: 700; font-size: 0.95rem; }
+.day-today-badge {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.day-count { margin-left: auto; font-size: 0.68rem; color: var(--text-dim); }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sport-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.sport-chip.on {
+  border-color: var(--habit-color);
+  background: color-mix(in srgb, var(--habit-color) 22%, transparent);
+  color: var(--text);
+}
+.sport-chip:active { transform: scale(0.96); }
+.sport-subtitle { font-size: 0.85rem; color: var(--text-dim); margin: 18px 2px 8px; font-weight: 600; }
+.sport-manage { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.sport-manage-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; }
+.sport-manage-row + .sport-manage-row { border-top: 1px solid var(--border); }
+.sport-manage-name { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+.sport-manage-name .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--habit-color); flex: none; }
+
 /* ===== Vue semaine ===== */
 
 .week-table {

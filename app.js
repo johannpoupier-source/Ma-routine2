@@ -14,6 +14,7 @@
   const SPORT_EMOJIS = ['🏃', '💪', '🚴', '🧘', '🥊', '⛹️', '🏊', '🤸', '⚽', '🏀', '🎾', '🧗'];
   const COLORS = ['#7c5cfc', '#4dd9a6', '#ff9f43', '#ff6b7a', '#4db8ff', '#f472b6'];
   const DAY_COLORS = ['#7c5cfc', '#4db8ff', '#4dd9a6', '#ff9f43', '#ff6b7a', '#f472b6', '#ffd166'];
+  const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 
   let habits = load(HABITS_KEY, []);
   let checks = load(CHECKS_KEY, {});
@@ -216,37 +217,41 @@
       return;
     }
     const modePlan = sportPlan[sportMode] || {};
-    const headCells = dayHeaderCells();
+    const today = new Date().getDay();
 
-    const rows = sports.map((s) => {
-      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][s.id]).length;
-      const cells = WEEK_DAYS.map((d) => {
+    const dayCards = WEEK_DAYS.map((d, i) => {
+      const planned = sports.filter((s) => modePlan[d] && modePlan[d][s.id]);
+      const chips = sports.map((s) => {
         const on = Boolean(modePlan[d] && modePlan[d][s.id]);
-        return `<div class="wk-cell ${on ? 'on' : ''}" data-sport-cell="1" data-h="${s.id}" data-d="${d}" data-m="${sportMode}" role="button" aria-label="${esc(s.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
+        return `<button type="button" class="sport-chip ${on ? 'on' : ''}" style="--habit-color:${s.color}" data-sport-chip="1" data-h="${s.id}" data-d="${d}">${on ? '✓ ' : ''}${s.emoji} ${esc(s.name)}</button>`;
       }).join('');
       return `
-      <div class="wk-row" style="--habit-color:${s.color}">
-        <div class="wk-name" data-edit-sport="${s.id}" role="button">
-          <span class="nm">${s.emoji} ${esc(s.name)}</span>
-          <span class="cnt">${count}/7${s.duration ? ` · ${s.duration} min` : ''}</span>
+      <div class="day-card ${d === today ? 'today' : ''}">
+        <div class="day-card-head">
+          <span class="day-dot" style="background:${DAY_COLORS[i]}"></span>
+          <span class="day-name">${DAY_NAMES[d]}</span>
+          ${d === today ? '<span class="day-today-badge">aujourd\u2019hui</span>' : ''}
+          <span class="day-count">${planned.length} activité${planned.length > 1 ? 's' : ''}</span>
         </div>
-        ${cells}
+        <div class="chip-row">${chips}</div>
       </div>`;
     }).join('');
+
+    const manageList = sports.map((s) => `
+      <div class="sport-manage-row">
+        <span class="sport-manage-name" style="--habit-color:${s.color}"><span class="dot"></span>${s.emoji} ${esc(s.name)}${s.duration ? ` · ${s.duration} min` : ''}</span>
+        <button type="button" class="icon-btn" data-edit-sport="${s.id}" aria-label="Modifier">✏️</button>
+      </div>`).join('');
 
     main.innerHTML = `
       <div class="seg">
         <button type="button" class="seg-btn ${sportMode === 'avec' ? 'active' : ''}" data-sport-mode="avec">Avec les enfants</button>
         <button type="button" class="seg-btn ${sportMode === 'sans' ? 'active' : ''}" data-sport-mode="sans">Sans les enfants</button>
       </div>
-      <div class="week-table">
-        <div class="wk-row wk-header">
-          <div class="wk-head-cell name-col">Activité</div>
-          ${headCells}
-        </div>
-        ${rows}
-      </div>
-      <p class="wk-help">Touchez une case pour placer l'activité dans la journée, et le nom de l'activité pour la modifier ou la supprimer. Votre routine sportive ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants s'applique à toutes les semaines du même type.</p>`;
+      ${dayCards}
+      <h3 class="sport-subtitle">Mes activités sportives</h3>
+      <div class="sport-manage">${manageList}</div>
+      <p class="wk-help">Touchez un exercice dans une journée pour l'ajouter ou le retirer de ce jour. Touchez ✏️ pour modifier une activité. Ces journées types s'appliquent à toutes les semaines ${sportMode === 'avec' ? 'avec' : 'sans'} les enfants.</p>`;
   }
 
   function renderToday() {
@@ -541,17 +546,17 @@
   });
 
   main.addEventListener('click', (e) => {
-    const sportCell = e.target.closest('[data-sport-cell]');
-    if (sportCell) {
-      const mode = sportCell.dataset.m || sportMode;
-      const day = sportCell.dataset.d;
+    const sportChip = e.target.closest('[data-sport-chip]');
+    if (sportChip) {
+      const mode = sportMode;
+      const day = sportChip.dataset.d;
       if (!sportPlan[mode]) sportPlan[mode] = {};
       if (!sportPlan[mode][day]) sportPlan[mode][day] = {};
-      if (sportPlan[mode][day][sportCell.dataset.h]) {
-        delete sportPlan[mode][day][sportCell.dataset.h];
+      if (sportPlan[mode][day][sportChip.dataset.h]) {
+        delete sportPlan[mode][day][sportChip.dataset.h];
         if (Object.keys(sportPlan[mode][day]).length === 0) delete sportPlan[mode][day];
       } else {
-        sportPlan[mode][day][sportCell.dataset.h] = 1;
+        sportPlan[mode][day][sportChip.dataset.h] = 1;
       }
       save();
       render();
