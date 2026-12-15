@@ -6,7 +6,7 @@ Application mobile-first de suivi d'habitudes, en français, 100 % stockage loca
 ## Fonctionnalités
 
 - **Aujourd'hui** : cochez vos habitudes du jour, barre de progression et série (streak 🔥) — aucune date affichée
-- **Ma routine sportive** 🏃 : onglet dédié — ajoutez vos activités sportives (emoji sport, couleur, durée en minutes) et placez-les jour par jour dans les modèles « Avec / Sans les enfants », avec pastilles colorées
+- **Ma routine sportive** 🏃 : onglet dédié — les 7 jours de la semaine (lundi → dimanche) avec une couleur par jour ; touchez ＋ sur un jour pour écrire un exercice avec son nom, ses séries, ses répétitions et le poids (ex. « Tirage dorsal · 4 séries × 10 répétitions · 60 kg »). La routine est la même toutes les semaines, sans distinction avec/sans enfants
 - **Planning hebdomadaire sans dates** 🗓️ : deux modèles de semaine — « Avec les enfants » et « Sans les enfants » — où l'on place ses habitudes sur les jours de la semaine (lundi→dimanche) ; les modèles s'appliquent à toutes les semaines du même type
 - **Habitudes** : créer, modifier ou supprimer des habitudes (nom, emoji, couleur)
 - **Stats** : meilleure série, taux de complétion sur 30 jours, vue des 7 derniers jours

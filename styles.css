@@ -183,6 +183,44 @@ main { flex: 1; padding: 4px 16px 120px; }
 .day-card-head { display: flex; align-items: center; gap: 8px; }
 .day-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .day-name { font-weight: 700; font-size: 0.95rem; }
+.day-add-btn {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.day-add-btn:active { transform: scale(0.92); border-color: var(--accent); color: var(--accent); }
+.entry-list { margin-top: 10px; }
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  margin-bottom: 7px;
+}
+.entry-row:last-child { margin-bottom: 0; }
+.entry-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.entry-name { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+.entry-meta { font-size: 0.75rem; color: var(--text-dim); }
+.entry-actions { display: flex; gap: 2px; flex: none; }
+.day-empty {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
 .day-today-badge {
   font-size: 0.6rem;
   text-transform: uppercase;
@@ -193,47 +231,14 @@ main { flex: 1; padding: 4px 16px 120px; }
   border-radius: 6px;
 }
 .day-count { margin-left: auto; font-size: 0.68rem; color: var(--text-dim); }
-.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.sport-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 7px 11px;
-  border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.sport-chip.on {
-  border-color: var(--habit-color);
-  background: color-mix(in srgb, var(--habit-color) 22%, transparent);
-  color: var(--text);
-}
-.sport-chip:active { transform: scale(0.96); }
-.wk-empty {
-  grid-column: 1 / -1;
-  padding: 16px 12px;
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  text-align: center;
-}
 .sport-add {
   width: 100%;
   margin-top: 12px;
   padding: 13px;
   font-size: 0.95rem;
 }
-.sport-subtitle { font-size: 0.85rem; color: var(--text-dim); margin: 18px 2px 8px; font-weight: 600; }
-.sport-manage { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.sport-manage-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; }
-.sport-manage-row + .sport-manage-row { border-top: 1px solid var(--border); }
-.sport-manage-name { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
-.sport-manage-name .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--habit-color); flex: none; }
+.field-row { display: flex; gap: 8px; }
+.field-row .field { flex: 1; min-width: 0; }
 
 /* ===== Vue semaine ===== */
 
@@ -441,7 +446,8 @@ main { flex: 1; padding: 4px 16px 120px; }
 
 .field { display: block; margin-bottom: 16px; }
 .field > span { display: block; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
-.field input[type="text"] {
+.field input[type="text"],
+.field input[type="number"] {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
@@ -450,8 +456,10 @@ main { flex: 1; padding: 4px 16px 120px; }
   color: var(--text);
   font-size: 1rem;
   outline: none;
+  box-sizing: border-box;
 }
-.field input[type="text"]:focus { border-color: var(--accent); }
+.field input[type="text"]:focus,
+.field input[type="number"]:focus { border-color: var(--accent); }
 
 .emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; }
 .emoji-opt {

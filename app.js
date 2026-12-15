@@ -4,15 +4,12 @@
   const HABITS_KEY = 'ma-routine-habits';
   const CHECKS_KEY = 'ma-routine-checks';
   const PLAN_KEY = 'ma-routine-plan';
-  const SPORTS_KEY = 'ma-routine-sports';
-  const SPORT_PLAN_KEY = 'ma-routine-sport-plan';
-  const SPORT_MODE_KEY = 'ma-routine-sport-mode';
+  const SPORT_ENTRIES_KEY = 'ma-routine-sport-entries';
   const SUNDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
   const DAYS_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
 
   const EMOJIS = ['📚', '🏃', '💧', '🧘', '💪', '🥗', '😴', '✍️', '🎸', '🧹', '💊', '🌞'];
-  const SPORT_EMOJIS = ['🏃', '💪', '🚴', '🧘', '🥊', '⛹️', '🏊', '🤸', '⚽', '🏀', '🎾', '🧗'];
   const COLORS = ['#7c5cfc', '#4dd9a6', '#ff9f43', '#ff6b7a', '#4db8ff', '#f472b6'];
   const DAY_COLORS = ['#7c5cfc', '#4db8ff', '#4dd9a6', '#ff9f43', '#ff6b7a', '#f472b6', '#ffd166'];
   const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
@@ -21,12 +18,9 @@
   let checks = load(CHECKS_KEY, {});
   let plan = load(PLAN_KEY, { avec: {}, sans: {} });
   let weekMode = 'avec';
-  let sports = load(SPORTS_KEY, []);
-  let sportPlan = load(SPORT_PLAN_KEY, { avec: {}, sans: {} });
-  let sportMode = load(SPORT_MODE_KEY, 'avec');
+  let sportEntries = load(SPORT_ENTRIES_KEY, {});
+  let sportDayRef = new Date().getDay();
   let sportEditingId = null;
-  let sportEmoji = SPORT_EMOJIS[0];
-  let sportColor = COLORS[0];
   let view = 'today';
   let editingId = null;
   let draftEmoji = EMOJIS[0];
@@ -47,7 +41,9 @@
   const sportDialogTitle = document.getElementById('sportDialogTitle');
   const sportForm = document.getElementById('sportForm');
   const sportName = document.getElementById('sportName');
-  const sportDuration = document.getElementById('sportDuration');
+  const sportSets = document.getElementById('sportSets');
+  const sportReps = document.getElementById('sportReps');
+  const sportWeight = document.getElementById('sportWeight');
   const sportDeleteBtn = document.getElementById('sportDeleteBtn');
   const sportCancelBtn = document.getElementById('sportCancelBtn');
 
@@ -64,9 +60,7 @@
     localStorage.setItem(HABITS_KEY, JSON.stringify(habits));
     localStorage.setItem(CHECKS_KEY, JSON.stringify(checks));
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
-    localStorage.setItem(SPORTS_KEY, JSON.stringify(sports));
-    localStorage.setItem(SPORT_PLAN_KEY, JSON.stringify(sportPlan));
-    localStorage.setItem(SPORT_MODE_KEY, JSON.stringify(sportMode));
+    localStorage.setItem(SPORT_ENTRIES_KEY, JSON.stringify(sportEntries));
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -208,44 +202,43 @@
     }).join('');
   }
 
-  function renderSport() {
-    const modePlan = sportPlan[sportMode] || {};
-    const headCells = dayHeaderCells();
+  function entryMeta(en) {
+    const parts = [`${en.sets} série${en.sets > 1 ? 's' : ''} × ${en.reps} répétition${en.reps > 1 ? 's' : ''}`];
+    if (en.weight) parts.push(`${en.weight} kg`);
+    return parts.join(' · ');
+  }
 
-    const rows = sports.map((s) => {
-      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][s.id]).length;
-      const cells = WEEK_DAYS.map((d) => {
-        const on = Boolean(modePlan[d] && modePlan[d][s.id]);
-        return `<div class="wk-cell ${on ? 'on' : ''}" data-sport-cell="1" data-h="${s.id}" data-d="${d}" data-m="${sportMode}" role="button" aria-label="${esc(s.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
-      }).join('');
+  function renderSport() {
+    const today = new Date().getDay();
+
+    const dayCards = WEEK_DAYS.map((d, i) => {
+      const list = sportEntries[d] || [];
+      const rows = list.map((en) => `
+        <div class="entry-row">
+          <div class="entry-info">
+            <span class="entry-name">🏋️ ${esc(en.name)}</span>
+            <span class="entry-meta">${entryMeta(en)}</span>
+          </div>
+          <div class="entry-actions">
+            <button type="button" class="icon-btn" data-sport-entry-edit="1" data-day="${d}" data-id="${en.id}" aria-label="Modifier">✏️</button>
+            <button type="button" class="icon-btn" data-sport-entry-del="1" data-day="${d}" data-id="${en.id}" aria-label="Supprimer">🗑️</button>
+          </div>
+        </div>`).join('');
       return `
-      <div class="wk-row" style="--habit-color:${s.color}">
-        <div class="wk-name" data-edit-sport="${s.id}" role="button">
-          <span class="nm">${s.emoji} ${esc(s.name)}</span>
-          <span class="cnt">${count}/7${s.duration ? ` · ${s.duration} min` : ''}</span>
+      <div class="day-card ${d === today ? 'today' : ''}">
+        <div class="day-card-head">
+          <span class="day-dot" style="background:${DAY_COLORS[i]}"></span>
+          <span class="day-name">${DAY_NAMES[d]}</span>
+          <button type="button" class="day-add-btn" data-sport-day-add="${d}" aria-label="Ajouter un exercice le ${DAY_NAMES[d]}">＋</button>
         </div>
-        ${cells}
+        ${list.length ? `<div class="entry-list">${rows}</div>` : '<p class="day-empty">Repos ou rien de prévu</p>'}
       </div>`;
     }).join('');
 
-    const manageList = sports.map((s) => `
-      <div class="sport-manage-row">
-        <span class="sport-manage-name" style="--habit-color:${s.color}"><span class="dot"></span>${s.emoji} ${esc(s.name)}${s.duration ? ` · ${s.duration} min` : ''}</span>
-        <button type="button" class="icon-btn" data-edit-sport="${s.id}" aria-label="Modifier">✏️</button>
-      </div>`).join('');
-
     main.innerHTML = `
-      <div class="week-table">
-        <div class="wk-row wk-header">
-          <div class="wk-head-cell name-col">Exercice</div>
-          ${headCells}
-        </div>
-        ${rows || `<div class="wk-row"><div class="wk-empty">Aucun exercice pour l'instant — écrivez le premier ci-dessous 👇</div></div>`}
-      </div>
+      ${dayCards}
       <button type="button" class="btn primary sport-add" data-sport-add="1">＋ Écrire un exercice</button>
-      ${sports.length ? `<h3 class="sport-subtitle">Mes exercices</h3>
-      <div class="sport-manage">${manageList}</div>` : ''}
-      <p class="wk-help">Touchez une case pour placer l'exercice dans la journée. Touchez le nom d'un exercice pour le modifier. Cette routine sportive est la même toutes les semaines, avec ou sans les enfants.</p>`;
+      <p class="wk-help">Touchez ＋ sur un jour pour écrire un exercice avec ses séries, répétitions et poids. La routine est la même toutes les semaines.</p>`;
   }
 
   function renderToday() {
@@ -370,29 +363,16 @@
 
   /* ===== Dialog sport ===== */
 
-  function buildSportEmojiPicker() {
-    document.getElementById('sportEmojiPicker').innerHTML = SPORT_EMOJIS.map((e) => `
-      <button type="button" class="emoji-opt ${e === sportEmoji ? 'selected' : ''}" data-sport-emoji="${e}">${e}</button>
-    `).join('');
-  }
-
-  function buildSportColorPicker() {
-    document.getElementById('sportColorPicker').innerHTML = COLORS.map((c) => `
-      <button type="button" class="color-opt ${c === sportColor ? 'selected' : ''}" data-sport-color="${c}" style="background:${c}" aria-label="Couleur ${c}"></button>
-    `).join('');
-  }
-
-  function openSportDialog(sport) {
-    sportEditingId = sport ? sport.id : null;
-    sportDialogTitle.textContent = sport ? "Modifier l'activité" : 'Nouvelle activité sportive';
-    document.getElementById('sportSaveBtn').textContent = sport ? 'Enregistrer' : 'Ajouter';
-    sportName.value = sport ? sport.name : '';
-    sportDuration.value = sport && sport.duration ? sport.duration : '';
-    sportEmoji = sport ? sport.emoji : SPORT_EMOJIS[0];
-    sportColor = sport ? sport.color : COLORS[0];
-    sportDeleteBtn.classList.toggle('hidden', !sport);
-    buildSportEmojiPicker();
-    buildSportColorPicker();
+  function openSportDialog(entry, day) {
+    sportDayRef = Number(day === undefined || day === null ? new Date().getDay() : day);
+    sportEditingId = entry ? entry.id : null;
+    sportDialogTitle.textContent = entry ? "Modifier l'exercice" : `Nouvel exercice — ${DAY_NAMES[sportDayRef]}`;
+    document.getElementById('sportSaveBtn').textContent = entry ? 'Enregistrer' : 'Ajouter';
+    sportName.value = entry ? entry.name : '';
+    sportSets.value = entry ? entry.sets : '';
+    sportReps.value = entry ? entry.reps : '';
+    sportWeight.value = entry && entry.weight ? entry.weight : '';
+    sportDeleteBtn.classList.toggle('hidden', !entry);
     sportDialog.showModal();
     sportName.focus();
   }
@@ -490,38 +470,27 @@
     render();
   });
 
-  sportForm.addEventListener('click', (e) => {
-    const emojiBtn = e.target.closest('[data-sport-emoji]');
-    if (emojiBtn) {
-      sportEmoji = emojiBtn.dataset.sportEmoji;
-      buildSportEmojiPicker();
-      return;
-    }
-    const colorBtn = e.target.closest('[data-sport-color]');
-    if (colorBtn) {
-      sportColor = colorBtn.dataset.sportColor;
-      buildSportColorPicker();
-    }
-  });
-
   sportForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = sportName.value.trim();
     if (!name) return;
-    const duration = sportDuration.value ? Math.min(600, Math.max(1, parseInt(sportDuration.value, 10))) : null;
+    const sets = Math.min(30, Math.max(1, parseInt(sportSets.value, 10) || 1));
+    const reps = Math.min(200, Math.max(1, parseInt(sportReps.value, 10) || 1));
+    const weight = sportWeight.value !== '' ? Math.max(0, parseFloat(sportWeight.value)) : null;
+    if (!sportEntries[sportDayRef]) sportEntries[sportDayRef] = [];
     if (sportEditingId) {
-      const sport = sports.find((s) => s.id === sportEditingId);
-      if (sport) Object.assign(sport, { name, emoji: sportEmoji, color: sportColor, duration });
-      showToast('Activité mise à jour');
+      const entry = sportEntries[sportDayRef].find((en) => en.id === sportEditingId);
+      if (entry) Object.assign(entry, { name, sets, reps, weight });
+      showToast('Exercice mis à jour');
     } else {
-      sports.push({
+      sportEntries[sportDayRef].push({
         id: `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
         name,
-        emoji: sportEmoji,
-        color: sportColor,
-        duration,
+        sets,
+        reps,
+        weight,
       });
-      showToast('Activité sportive ajoutée 🎉');
+      showToast('Exercice ajouté 🎉');
     }
     save();
     closeSportDialog();
@@ -530,10 +499,7 @@
 
   sportDeleteBtn.addEventListener('click', () => {
     if (!sportEditingId) return;
-    sports = sports.filter((s) => s.id !== sportEditingId);
-    Object.values(sportPlan).forEach((mode) => {
-      Object.values(mode).forEach((day) => delete day[sportEditingId]);
-    });
+    sportEntries[sportDayRef] = (sportEntries[sportDayRef] || []).filter((en) => en.id !== sportEditingId);
     save();
     closeSportDialog();
     render();
@@ -544,41 +510,26 @@
       openSportDialog(null);
       return;
     }
-    const sportChip = e.target.closest('[data-sport-chip]');
-    if (sportChip) {
-      const mode = sportMode;
-      const day = sportChip.dataset.d;
-      if (!sportPlan[mode]) sportPlan[mode] = {};
-      if (!sportPlan[mode][day]) sportPlan[mode][day] = {};
-      if (sportPlan[mode][day][sportChip.dataset.h]) {
-        delete sportPlan[mode][day][sportChip.dataset.h];
-        if (Object.keys(sportPlan[mode][day]).length === 0) delete sportPlan[mode][day];
-      } else {
-        sportPlan[mode][day][sportChip.dataset.h] = 1;
-      }
-      save();
-      render();
+    const sportDayAdd = e.target.closest('[data-sport-day-add]');
+    if (sportDayAdd) {
+      openSportDialog(null, sportDayAdd.dataset.sportDayAdd);
       return;
     }
-    const sportCell = e.target.closest('[data-sport-cell]');
-    if (sportCell) {
-      const mode = sportCell.dataset.m || sportMode;
-      const day = sportCell.dataset.d;
-      if (!sportPlan[mode]) sportPlan[mode] = {};
-      if (!sportPlan[mode][day]) sportPlan[mode][day] = {};
-      if (sportPlan[mode][day][sportCell.dataset.h]) {
-        delete sportPlan[mode][day][sportCell.dataset.h];
-        if (Object.keys(sportPlan[mode][day]).length === 0) delete sportPlan[mode][day];
-      } else {
-        sportPlan[mode][day][sportCell.dataset.h] = 1;
-      }
-      save();
-      render();
+    const sportEntryEdit = e.target.closest('[data-sport-entry-edit]');
+    if (sportEntryEdit) {
+      const day = sportEntryEdit.dataset.day;
+      const entry = (sportEntries[day] || []).find((en) => en.id === sportEntryEdit.dataset.id);
+      if (entry) openSportDialog(entry, day);
       return;
     }
-    const editSportBtn = e.target.closest('[data-edit-sport]');
-    if (editSportBtn) {
-      openSportDialog(sports.find((s) => s.id === editSportBtn.dataset.editSport));
+    const sportEntryDel = e.target.closest('[data-sport-entry-del]');
+    if (sportEntryDel) {
+      const day = sportEntryDel.dataset.day;
+      if (confirm('Supprimer cet exercice ?')) {
+        sportEntries[day] = (sportEntries[day] || []).filter((en) => en.id !== sportEntryDel.dataset.id);
+        save();
+        render();
+      }
       return;
     }
     const cell = e.target.closest('.wk-cell');
