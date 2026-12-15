@@ -494,3 +494,5 @@ main { flex: 1; padding: 4px 16px 120px; }
   animation: toastIn 0.25s ease;
 }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+.version-tag { text-align: center; color: var(--text-dim); font-size: 0.62rem; padding: 10px 0 95px; opacity: 0.7; }
