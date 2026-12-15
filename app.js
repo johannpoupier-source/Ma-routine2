@@ -13,6 +13,7 @@
   const EMOJIS = ['📚', '🏃', '💧', '🧘', '💪', '🥗', '😴', '✍️', '🎸', '🧹', '💊', '🌞'];
   const SPORT_EMOJIS = ['🏃', '💪', '🚴', '🧘', '🥊', '⛹️', '🏊', '🤸', '⚽', '🏀', '🎾', '🧗'];
   const COLORS = ['#7c5cfc', '#4dd9a6', '#ff9f43', '#ff6b7a', '#4db8ff', '#f472b6'];
+  const DAY_COLORS = ['#7c5cfc', '#4db8ff', '#4dd9a6', '#ff9f43', '#ff6b7a', '#f472b6', '#ffd166'];
 
   let habits = load(HABITS_KEY, []);
   let checks = load(CHECKS_KEY, {});
@@ -160,8 +161,7 @@
       return;
     }
     const modePlan = plan[weekMode] || {};
-    const headCells = WEEK_DAYS.map((d) =>
-      `<div class="wk-head-cell">${DAYS_FR[d]}</div>`).join('');
+    const headCells = dayHeaderCells();
 
     const rows = habits.map((h) => {
       const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][h.id]).length;
@@ -194,6 +194,17 @@
       <p class="wk-help">Touchez une case pour placer cette habitude dans la journée (recto = programmée). Ce planning s'applique à toutes les semaines ${weekMode === 'avec' ? 'avec' : 'sans'} les enfants, sans date ni calendrier.</p>`;
   }
 
+  function dayHeaderCells() {
+    const today = new Date().getDay();
+    return WEEK_DAYS.map((d, i) => {
+      const isToday = d === today;
+      return `<div class="wk-head-cell ${isToday ? 'today' : ''}">
+        <span class="day-chip" style="background:${DAY_COLORS[i]}"></span>${DAYS_FR[d]}
+        ${isToday ? '<span class="today-tag">aujourd\u2019hui</span>' : ''}
+      </div>`;
+    }).join('');
+  }
+
   function renderSport() {
     if (sports.length === 0) {
       main.innerHTML = `
@@ -205,8 +216,7 @@
       return;
     }
     const modePlan = sportPlan[sportMode] || {};
-    const headCells = WEEK_DAYS.map((d) =>
-      `<div class="wk-head-cell">${DAYS_FR[d]}</div>`).join('');
+    const headCells = dayHeaderCells();
 
     const rows = sports.map((s) => {
       const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][s.id]).length;

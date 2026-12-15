@@ -189,12 +189,29 @@ main { flex: 1; padding: 4px 16px 120px; }
   text-align: center;
   font-size: 0.66rem;
   color: var(--text-dim);
-  padding: 8px 0;
+  padding: 8px 0 7px;
   line-height: 1.4;
   border-left: 1px solid var(--border);
 }
 .wk-head-cell.name-col { border-left: none; text-align: left; padding-left: 10px; }
-.wk-head-cell.today { color: var(--accent); font-weight: 700; }
+.day-chip {
+  display: block;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  margin: 0 auto 4px;
+}
+.wk-head-cell.today { color: var(--text); font-weight: 700; }
+.today-tag {
+  display: block;
+  font-size: 0.5rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.wk-cell:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.wk-head-cell:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 40%, transparent); }
 .wk-name {
   padding: 10px 8px;
   display: flex;
