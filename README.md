@@ -5,7 +5,7 @@ Application mobile-first de suivi d'habitudes, en français, 100 % stockage loca
 
 ## Fonctionnalités
 
-- **Aujourd'hui** : affichez la séance sportive du jour et cochez vos habitudes, avec barre de progression et série (streak 🔥) — aucune date affichée
+- **Aujourd'hui** : affichez la séance sportive du jour et les habitudes programmées pour ce jour dans Semaine, avec barre de progression et série (streak 🔥) — aucune date affichée
 - **Ma routine sportive** 🏃 : onglet dédié — les 7 jours de la semaine (lundi → dimanche) avec une couleur par jour ; touchez ＋ sur un jour pour écrire un exercice avec son nom, ses séries, ses répétitions et le poids (ex. « Tirage dorsal · 4 séries × 10 répétitions · 60 kg »). La routine est la même toutes les semaines, sans distinction avec/sans enfants
 - **Programme prise de masse** 💪 : les exercices du vendredi au lundi, avec repos et consignes, sont importés une seule fois dans l’onglet Sport sans supprimer les exercices existants ; les règles, l’échauffement et la nutrition sont accessibles dans les conseils du programme
 - **Planning hebdomadaire sans dates** 🗓️ : deux modèles de semaine — « Avec les enfants » et « Sans les enfants » — où l'on place ses habitudes sur les jours de la semaine (lundi→dimanche) ; les modèles s'appliquent à toutes les semaines du même type
