@@ -10,7 +10,7 @@ Application mobile-first de suivi d'habitudes, en français, 100 % stockage loca
 - **Programme prise de masse** 💪 : les exercices du vendredi au lundi, avec repos et consignes, sont importés une seule fois dans l’onglet Sport sans supprimer les exercices existants ; les règles, l’échauffement et la nutrition sont accessibles dans les conseils du programme
 - **Planning hebdomadaire sans dates** 🗓️ : deux modèles de semaine — « Avec les enfants » et « Sans les enfants » — où l'on place ses habitudes sur les jours de la semaine (lundi→dimanche) ; les modèles s'appliquent à toutes les semaines du même type
 - **Habitudes** : créer, modifier ou supprimer des habitudes (nom, emoji, couleur)
-- **Compléments alimentaires** 💊 : onglet dédié — les 7 jours de la semaine avec pour chaque complément son nom, sa dose et son moment de prise ; touchez ＋ sur un jour pour en ajouter un
+- **Compléments alimentaires** 💊 : gérez vos compléments avec leur nom, leur dose et leur moment de prise, planifiez-les dans Semaine comme les habitudes et cochez-les dans Aujourd’hui
 - **PWA installable** : ajoutez-la à votre écran d'accueil, elle fonctionne hors ligne
 
 ## Démarrage
@@ -28,7 +28,7 @@ Puis sur mobile : `http://<adresse-de-votre-serveur>` → « Ajouter à l'écran
 
 ## Données
 
-- Clés `localStorage` : `ma-routine-habits`, `ma-routine-checks`, `ma-routine-plan`, `ma-routine-sport-entries`, `ma-routine-supplement-entries` et `ma-routine-sport-programme-v1`
+- Clés `localStorage` : `ma-routine-habits`, `ma-routine-checks`, `ma-routine-plan`, `ma-routine-sport-entries`, `ma-routine-supplements` et `ma-routine-sport-programme-v1`
 - Format des vérifications : `{ "2025-01-31": { "<habitId>": 1 } }`
 - Tout est local ; changer de navigateur ou d'appareil ne synchronise pas les données
 - Export possible via la console : `JSON.stringify(localStorage)`
