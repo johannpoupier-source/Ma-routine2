@@ -214,6 +214,7 @@ main { flex: 1; padding: 4px 16px 120px; }
 .entry-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .entry-name { font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
 .entry-meta { font-size: 0.75rem; color: var(--text-dim); }
+.entry-tip { font-size: 0.72rem; color: var(--text-dim); line-height: 1.35; }
 .entry-actions { display: flex; gap: 2px; flex: none; }
 .day-empty {
   margin-top: 10px;
@@ -221,6 +222,7 @@ main { flex: 1; padding: 4px 16px 120px; }
   color: var(--text-dim);
   font-style: italic;
 }
+.day-focus { margin-top: 4px; font-size: 0.72rem; color: var(--text-dim); }
 .day-today-badge {
   font-size: 0.6rem;
   text-transform: uppercase;
@@ -237,6 +239,18 @@ main { flex: 1; padding: 4px 16px 120px; }
   padding: 13px;
   font-size: 0.95rem;
 }
+.programme-notes {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.programme-notes summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+.programme-note { margin-top: 12px; }
+.programme-note h3 { font-size: 0.8rem; margin-bottom: 6px; }
+.programme-note ul { padding-left: 18px; color: var(--text-dim); font-size: 0.75rem; line-height: 1.5; }
+.programme-note li + li { margin-top: 5px; }
 .field-row { display: flex; gap: 8px; }
 .field-row .field { flex: 1; min-width: 0; }
 

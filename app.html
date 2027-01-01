@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <div id="app">
@@ -24,7 +24,7 @@
 
     <main id="main"></main>
 
-    <div class="version-tag">Ma Routine · v17</div>
+    <div class="version-tag">Ma Routine · v18</div>
 
     <nav class="tabbar">
       <button class="tab active" data-view="today">
@@ -93,13 +93,23 @@
         </label>
         <label class="field">
           <span>Répétitions</span>
-          <input type="number" id="sportReps" min="1" max="200" inputmode="numeric" placeholder="10" required />
+          <input type="text" id="sportReps" placeholder="Ex. 10 ou 8–10" required maxlength="30" autocomplete="off" />
         </label>
         <label class="field">
           <span>Poids (kg)</span>
           <input type="number" id="sportWeight" min="0" max="500" step="0.5" inputmode="decimal" placeholder="Facultatif" />
         </label>
       </div>
+
+      <label class="field">
+        <span>Repos (facultatif)</span>
+        <input type="text" id="sportRest" placeholder="Ex. 2 min" maxlength="40" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Consigne (facultatif)</span>
+        <input type="text" id="sportTip" placeholder="Ex. Omoplates serrées" maxlength="120" autocomplete="off" />
+      </label>
 
       <div class="dialog-actions">
         <button type="button" id="sportDeleteBtn" class="btn danger hidden">Supprimer</button>
@@ -111,7 +121,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

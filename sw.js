@@ -1,9 +1,9 @@
-const CACHE = 'ma-routine-v17';
+const CACHE = 'ma-routine-v18';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=17',
-  './app.js?v=17',
+  './styles.css?v=18',
+  './app.js?v=18',
   './manifest.webmanifest',
   './icons/icon-192.svg',
 ];
