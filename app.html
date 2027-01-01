@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
-  <link rel="stylesheet" href="styles.css?v=27" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <div id="app">
@@ -24,7 +24,7 @@
 
     <main id="main"></main>
 
-    <div class="version-tag">Ma Routine · v27</div>
+    <div class="version-tag">Ma Routine · v28</div>
 
     <nav class="tabbar">
       <button class="tab active" data-view="today">
@@ -139,6 +139,17 @@
         </label>
       </div>
 
+      <div class="field-row">
+        <label class="field">
+          <span>Fréquence (en jours)</span>
+          <input type="number" id="supplementFrequency" min="1" max="365" step="1" inputmode="numeric" placeholder="Ex. 5" required />
+        </label>
+        <label class="field">
+          <span>Date de début</span>
+          <input type="date" id="supplementStartDate" required />
+        </label>
+      </div>
+
       <div class="dialog-actions">
         <button type="button" id="supplementDeleteBtn" class="btn danger hidden">Supprimer</button>
         <button type="button" id="supplementCancelBtn" class="btn">Annuler</button>
@@ -149,7 +160,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=27"></script>
+  <script src="app.js?v=28"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
