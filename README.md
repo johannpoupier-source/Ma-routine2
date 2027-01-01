@@ -10,7 +10,7 @@ Application mobile-first de suivi d'habitudes, en français, 100 % stockage loca
 - **Programme prise de masse** 💪 : les exercices du vendredi au lundi, avec repos et consignes, sont importés une seule fois dans l’onglet Sport sans supprimer les exercices existants ; les règles, l’échauffement et la nutrition sont accessibles dans les conseils du programme
 - **Planning hebdomadaire sans dates** 🗓️ : deux modèles de semaine — « Avec les enfants » et « Sans les enfants » — où l'on place ses habitudes sur les jours de la semaine (lundi→dimanche) ; les modèles s'appliquent à toutes les semaines du même type
 - **Habitudes** : créer, modifier ou supprimer des habitudes (nom, emoji, couleur)
-- **Compléments alimentaires** 💊 : gérez vos compléments avec leur nom, leur dose, leur moment de prise, leur fréquence et leur date de début ; les prochaines prises sont calculées automatiquement et vous pouvez cocher chaque prise dans Aujourd’hui
+- **Compléments alimentaires** 💊 : gérez vos compléments et voyez leur fréquence (tous les jours ou tous les X jours) ; les prises automatiques peuvent être cochées dans Aujourd’hui
 - **PWA installable** : ajoutez-la à votre écran d'accueil, elle fonctionne hors ligne
 
 ## Démarrage

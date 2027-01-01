@@ -530,22 +530,17 @@
         <div class="empty-state">
           <div class="big">💊</div>
           <h2>Aucun complément alimentaire</h2>
-          <p>Appuyez sur <strong>+</strong> pour ajouter votre premier complément. Les prochaines prises seront calculées automatiquement.</p>
+          <p>Appuyez sur <strong>+</strong> pour ajouter votre premier complément.</p>
         </div>`;
       return;
     }
     const cards = supplements.map((entry) => {
-      const nextDates = nextSupplementDates(entry, 3).map(formatDateKey).join(' · ');
-      const dueToday = isSupplementDue(entry, todayKey());
+      const frequency = entry.frequencyDays === 1 ? 'Tous les jours' : `Tous les ${entry.frequencyDays} jours`;
       return `
       <div class="manage-card">
         <div class="habit-info">
-          <div class="habit-name">💊 ${esc(entry.name)} ${dueToday ? '<span class="day-today-badge">Aujourd’hui</span>' : ''}</div>
-          <div class="habit-meta">
-            <span>${esc(entry.dose)} · ${esc(entry.moment)}</span>
-            <span>Tous les ${entry.frequencyDays} jour${entry.frequencyDays > 1 ? 's' : ''}</span>
-            <span>Prochaines prises : ${esc(nextDates)}</span>
-          </div>
+          <div class="habit-name">💊 ${esc(entry.name)}</div>
+          <div class="habit-meta"><span>${esc(frequency)}</span></div>
         </div>
         <div class="manage-actions">
           <button class="icon-btn" data-supplement-edit="${entry.id}" aria-label="Modifier">✏️</button>
@@ -554,10 +549,10 @@
       </div>`;
     }).join('');
     main.innerHTML = `
-      <h2 class="today-habits-title">Calendrier automatique</h2>
+      <h2 class="today-habits-title">Fréquence des compléments</h2>
       ${cards}
       <button type="button" class="btn primary sport-add" data-supplement-add="1">＋ Écrire un complément</button>
-      <p class="wk-help">Choisissez la fréquence et la date de début de chaque complément. Les prochaines prises sont calculées automatiquement.</p>`;
+      <p class="wk-help">La fréquence indique tous les combien de jours prendre chaque complément.</p>`;
   }
 
   /* ===== Dialog sport ===== */
