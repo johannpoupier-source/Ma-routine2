@@ -379,26 +379,17 @@
     const todaySport = renderTodaySport();
     const today = new Date().getDay();
     const modePlan = plan[weekMode] || {};
-    const todayHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
+    const plannedHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
+    const todayHabits = plannedHabits.length > 0 ? plannedHabits : habits;
+    const habitsTitle = plannedHabits.length > 0 ? 'Habitudes du jour' : 'Vos habitudes';
     if (habits.length === 0) {
       main.innerHTML = `
         ${todaySport}
-        <h2 class="today-habits-title">Habitudes du jour</h2>
+        <h2 class="today-habits-title">${habitsTitle}</h2>
         <div class="empty-state">
           <div class="big">🌱</div>
           <h2>Commencez votre routine</h2>
           <p>Appuyez sur <strong>+</strong> pour créer votre première habitude.</p>
-        </div>`;
-      return;
-    }
-    if (todayHabits.length === 0) {
-      main.innerHTML = `
-        ${todaySport}
-        <h2 class="today-habits-title">Habitudes du jour</h2>
-        <div class="empty-state">
-          <div class="big">🎯</div>
-          <h2>Aucune habitude programmée</h2>
-          <p>Placez vos habitudes sur ce jour dans l’onglet <strong>Semaine</strong> (${weekMode === 'avec' ? 'avec' : 'sans'} les enfants).</p>
         </div>`;
       return;
     }
@@ -419,7 +410,7 @@
     }).join('');
     main.innerHTML = `
       ${todaySport}
-      <h2 class="today-habits-title">Habitudes du jour</h2>
+      <h2 class="today-habits-title">${habitsTitle}</h2>
       <div class="progress-wrap">
         <div class="progress-label">${done} / ${todayHabits.length} habitude${todayHabits.length > 1 ? 's' : ''} complétée${done > 1 ? 's' : ''} · ${pct}%</div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
