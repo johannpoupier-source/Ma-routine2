@@ -309,7 +309,7 @@
     return parts.join(' · ');
   }
 
-  function sportEntryRows(day, list) {
+  function sportEntryRows(day, list, withActions = true) {
     return list.map((en) => `
         <div class="entry-row">
           <div class="entry-info">
@@ -317,10 +317,11 @@
             <span class="entry-meta">${esc(entryMeta(en))}</span>
             ${en.tip ? `<span class="entry-tip">${esc(en.tip)}</span>` : ''}
           </div>
+          ${withActions ? `
           <div class="entry-actions">
             <button type="button" class="icon-btn" data-sport-entry-edit="1" data-day="${day}" data-id="${en.id}" aria-label="Modifier">✏️</button>
             <button type="button" class="icon-btn" data-sport-entry-del="1" data-day="${day}" data-id="${en.id}" aria-label="Supprimer">🗑️</button>
-          </div>
+          </div>` : ''}
         </div>`).join('');
   }
 
@@ -336,7 +337,7 @@
           <span class="today-sport-day">${DAY_NAMES[today]}</span>
         </div>
         ${focus}
-        ${list.length ? `<div class="entry-list">${sportEntryRows(today, list)}</div>` : '<p class="day-empty">Repos ou rien de prévu</p>'}
+        ${list.length ? `<div class="entry-list">${sportEntryRows(today, list, false)}</div>` : '<p class="day-empty">Repos ou rien de prévu</p>'}
       </section>`;
   }
 
@@ -379,43 +380,21 @@
     const todaySport = renderTodaySport();
     const today = new Date().getDay();
     const modePlan = plan[weekMode] || {};
-    const plannedHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
-    const todayHabits = plannedHabits.length > 0 ? plannedHabits : habits;
-    const habitsTitle = plannedHabits.length > 0 ? 'Habitudes du jour' : 'Vos habitudes';
-    if (habits.length === 0) {
-      main.innerHTML = `
-        ${todaySport}
-        <h2 class="today-habits-title">${habitsTitle}</h2>
-        <div class="empty-state">
-          <div class="big">🌱</div>
-          <h2>Commencez votre routine</h2>
-          <p>Appuyez sur <strong>+</strong> pour créer votre première habitude.</p>
-        </div>`;
-      return;
-    }
-    const done = todayHabits.filter((h) => isChecked(h.id, todayKey())).length;
-    const pct = Math.round((done / todayHabits.length) * 100);
+    const todayHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
     const cards = todayHabits.map((h) => {
       const checked = isChecked(h.id, todayKey());
-      const streak = streakOf(h.id);
-      const meta = `<span class="streak-flame">🔥 ${streak} jour${streak > 1 ? 's' : ''}</span>`;
       return `
         <div class="habit-card ${checked ? 'done' : ''}" data-id="${h.id}" style="--habit-color:${h.color}">
           <div class="check-circle">${checked ? '✓' : h.emoji}</div>
           <div class="habit-info">
             <div class="habit-name"><span class="habit-emoji">${h.emoji}</span>${esc(h.name)}</div>
-            <div class="habit-meta">${meta}</div>
           </div>
         </div>`;
     }).join('');
     main.innerHTML = `
       ${todaySport}
-      <h2 class="today-habits-title">${habitsTitle}</h2>
-      <div class="progress-wrap">
-        <div class="progress-label">${done} / ${todayHabits.length} habitude${todayHabits.length > 1 ? 's' : ''} complétée${done > 1 ? 's' : ''} · ${pct}%</div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-      </div>
-      ${cards}`;
+      <h2 class="today-habits-title">Habitudes du jour</h2>
+      ${todayHabits.length ? cards : '<p class="day-empty">Aucune habitude programmée</p>'}`;
   }
 
   function renderManage() {
