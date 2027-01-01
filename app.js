@@ -509,10 +509,6 @@
     }).join('');
     main.innerHTML = `
       <h2 class="today-habits-title">Planning des compléments</h2>
-      <div class="seg">
-        <button type="button" class="seg-btn ${weekMode === 'avec' ? 'active' : ''}" data-week-mode="avec">Avec les enfants</button>
-        <button type="button" class="seg-btn ${weekMode === 'sans' ? 'active' : ''}" data-week-mode="sans">Sans les enfants</button>
-      </div>
       <div class="week-table">
         <div class="wk-row wk-header">
           <div class="wk-head-cell name-col">Complément</div>
