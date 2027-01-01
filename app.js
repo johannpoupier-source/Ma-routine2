@@ -377,10 +377,13 @@
 
   function renderToday() {
     const todaySport = renderTodaySport();
+    const today = new Date().getDay();
+    const modePlan = plan[weekMode] || {};
+    const todayHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
     if (habits.length === 0) {
       main.innerHTML = `
         ${todaySport}
-        <h2 class="today-habits-title">Vos habitudes</h2>
+        <h2 class="today-habits-title">Habitudes du jour</h2>
         <div class="empty-state">
           <div class="big">🌱</div>
           <h2>Commencez votre routine</h2>
@@ -388,9 +391,20 @@
         </div>`;
       return;
     }
-    const done = habits.filter((h) => isChecked(h.id, todayKey())).length;
-    const pct = Math.round((done / habits.length) * 100);
-    const cards = habits.map((h) => {
+    if (todayHabits.length === 0) {
+      main.innerHTML = `
+        ${todaySport}
+        <h2 class="today-habits-title">Habitudes du jour</h2>
+        <div class="empty-state">
+          <div class="big">🎯</div>
+          <h2>Aucune habitude programmée</h2>
+          <p>Placez vos habitudes sur ce jour dans l’onglet <strong>Semaine</strong> (${weekMode === 'avec' ? 'avec' : 'sans'} les enfants).</p>
+        </div>`;
+      return;
+    }
+    const done = todayHabits.filter((h) => isChecked(h.id, todayKey())).length;
+    const pct = Math.round((done / todayHabits.length) * 100);
+    const cards = todayHabits.map((h) => {
       const checked = isChecked(h.id, todayKey());
       const streak = streakOf(h.id);
       const meta = `<span class="streak-flame">🔥 ${streak} jour${streak > 1 ? 's' : ''}</span>`;
@@ -405,9 +419,9 @@
     }).join('');
     main.innerHTML = `
       ${todaySport}
-      <h2 class="today-habits-title">Vos habitudes</h2>
+      <h2 class="today-habits-title">Habitudes du jour</h2>
       <div class="progress-wrap">
-        <div class="progress-label">${done} / ${habits.length} habitude${habits.length > 1 ? 's' : ''} complétée${done > 1 ? 's' : ''} · ${pct}%</div>
+        <div class="progress-label">${done} / ${todayHabits.length} habitude${todayHabits.length > 1 ? 's' : ''} complétée${done > 1 ? 's' : ''} · ${pct}%</div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       </div>
       ${cards}`;
