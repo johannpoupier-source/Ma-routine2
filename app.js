@@ -471,15 +471,6 @@
   }
 
   function renderSupplements() {
-    if (supplements.length === 0) {
-      main.innerHTML = `
-        <div class="empty-state">
-          <div class="big">💊</div>
-          <h2>Aucun complément alimentaire</h2>
-          <p>Appuyez sur <strong>+</strong> pour ajouter votre premier complément.</p>
-        </div>`;
-      return;
-    }
     const modePlan = plan[weekMode] || {};
     const headCells = dayHeaderCells();
     const planningRows = supplements.map((entry) => {
@@ -517,6 +508,7 @@
       </div>`;
     }).join('');
     main.innerHTML = `
+      <h2 class="today-habits-title">Planning des compléments</h2>
       <div class="seg">
         <button type="button" class="seg-btn ${weekMode === 'avec' ? 'active' : ''}" data-week-mode="avec">Avec les enfants</button>
         <button type="button" class="seg-btn ${weekMode === 'sans' ? 'active' : ''}" data-week-mode="sans">Sans les enfants</button>
@@ -528,8 +520,9 @@
         </div>
         ${planningRows}
       </div>
+      ${supplements.length === 0 ? '<p class="day-empty">Ajoutez un complément pour le planifier.</p>' : ''}
       <h2 class="today-habits-title">Mes compléments</h2>
-      ${cards}
+      ${cards || '<p class="day-empty">Aucun complément alimentaire</p>'}
       <button type="button" class="btn primary sport-add" data-supplement-add="1">＋ Écrire un complément</button>
       <p class="wk-help">Touchez une case pour planifier ce complément et cochez-la dans <strong>Aujourd’hui</strong> pour enregistrer la prise.</p>`;
   }
