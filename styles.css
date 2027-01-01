@@ -473,7 +473,8 @@ main { flex: 1; padding: 4px 16px 120px; }
 .field { display: block; margin-bottom: 16px; }
 .field > span { display: block; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
 .field input[type="text"],
-.field input[type="number"] {
+.field input[type="number"],
+.field input[type="date"] {
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
@@ -485,7 +486,8 @@ main { flex: 1; padding: 4px 16px 120px; }
   box-sizing: border-box;
 }
 .field input[type="text"]:focus,
-.field input[type="number"]:focus { border-color: var(--accent); }
+.field input[type="number"]:focus,
+.field input[type="date"]:focus { border-color: var(--accent); }
 
 .emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; }
 .emoji-opt {

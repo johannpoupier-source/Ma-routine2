@@ -130,6 +130,8 @@
   const supplementName = document.getElementById('supplementName');
   const supplementDose = document.getElementById('supplementDose');
   const supplementMoment = document.getElementById('supplementMoment');
+  const supplementFrequency = document.getElementById('supplementFrequency');
+  const supplementStartDate = document.getElementById('supplementStartDate');
   const supplementDeleteBtn = document.getElementById('supplementDeleteBtn');
   const supplementCancelBtn = document.getElementById('supplementCancelBtn');
 
@@ -171,8 +173,20 @@
     localStorage.setItem(SPORT_PROGRAMME_IMPORT_KEY, 'true');
   }
 
+  function normalizeSupplement(entry) {
+    return {
+      ...entry,
+      frequencyDays: entry.frequencyDays || 1,
+      startDate: entry.startDate || entry.createdAt || todayKey(),
+    };
+  }
+
   function migrateSupplements() {
-    if (supplements !== null) return;
+    if (supplements !== null) {
+      supplements = supplements.map(normalizeSupplement);
+      localStorage.setItem(SUPPLEMENTS_KEY, JSON.stringify(supplements));
+      return;
+    }
     if (!plan || typeof plan !== 'object') plan = { avec: {}, sans: {} };
     supplements = [];
     const oldEntries = load(SUPPLEMENT_ENTRIES_KEY, {});
@@ -197,6 +211,7 @@
         });
       });
     });
+    supplements = supplements.map(normalizeSupplement);
     localStorage.setItem(SUPPLEMENTS_KEY, JSON.stringify(supplements));
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
   }
@@ -210,6 +225,46 @@
   function keyToDate(key) {
     const [y, m, d] = key.split('-').map(Number);
     return new Date(y, m - 1, d);
+  }
+
+  function dayNumber(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  }
+
+  function addDaysKey(key, days) {
+    const [y, m, d] = key.split('-').map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d + days));
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+  }
+
+  function formatDateKey(key) {
+    const [y, m, d] = key.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function isSupplementDue(entry, key) {
+    if (!entry.startDate || !entry.frequencyDays) return false;
+    const diff = dayNumber(key) - dayNumber(entry.startDate);
+    return diff >= 0 && diff % entry.frequencyDays === 0;
+  }
+
+  function nextSupplementDates(entry, count = 3) {
+    const frequency = entry.frequencyDays || 1;
+    let key = entry.startDate || todayKey();
+    const today = todayKey();
+    if (dayNumber(key) < dayNumber(today)) {
+      const diff = dayNumber(today) - dayNumber(key);
+      const steps = Math.floor(diff / frequency);
+      key = addDaysKey(key, steps * frequency);
+      if (dayNumber(key) < dayNumber(today)) key = addDaysKey(key, frequency);
+    }
+    const dates = [];
+    for (let i = 0; i < count; i += 1) {
+      dates.push(key);
+      key = addDaysKey(key, frequency);
+    }
+    return dates;
   }
 
   const WEEK_DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -267,12 +322,12 @@
   }
 
   function renderWeek() {
-    if (habits.length === 0 && supplements.length === 0) {
+    if (habits.length === 0) {
       main.innerHTML = `
         <div class="empty-state">
           <div class="big">🗓️</div>
           <h2>Planifiez votre semaine</h2>
-          <p>Créez d'abord des habitudes ou des compléments, puis composez ici vos journées types.</p>
+          <p>Créez d'abord des habitudes dans l'onglet <strong>Habitudes</strong>, puis composez ici vos journées types.</p>
         </div>`;
       return;
     }
@@ -281,7 +336,6 @@
 
     const rows = [
       ...habits.map((h) => ({ id: h.id, name: h.name, emoji: h.emoji, color: h.color })),
-      ...supplements.map((s) => ({ id: s.id, name: s.name, emoji: '💊', color: COLORS[4], meta: `${s.dose} · ${s.moment}` })),
     ].map((item) => {
       const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][item.id]).length;
       const cells = WEEK_DAYS.map((d) => {
@@ -306,12 +360,12 @@
       </div>
       <div class="week-table">
         <div class="wk-row wk-header">
-          <div class="wk-head-cell name-col">Habitude / complément</div>
+          <div class="wk-head-cell name-col">Habitude</div>
           ${headCells}
         </div>
         ${rows}
       </div>
-      <p class="wk-help">Touchez une case pour placer une habitude ou un complément dans la journée (recto = programmée). Ce planning s'applique à toutes les semaines ${weekMode === 'avec' ? 'avec' : 'sans'} les enfants, sans date ni calendrier.</p>`;
+      <p class="wk-help">Touchez une case pour placer cette habitude dans la journée (recto = programmée). Ce planning s'applique à toutes les semaines ${weekMode === 'avec' ? 'avec' : 'sans'} les enfants, sans date ni calendrier.</p>`;
   }
 
   function dayHeaderCells() {
@@ -409,7 +463,7 @@
     const today = new Date().getDay();
     const modePlan = plan[weekMode] || {};
     const todayHabits = habits.filter((h) => Boolean(modePlan[today] && modePlan[today][h.id]));
-    const todaySupplements = supplements.filter((s) => Boolean(modePlan[today] && modePlan[today][s.id]));
+    const todaySupplements = supplements.filter((s) => isSupplementDue(s, todayKey()));
     const habitCards = todayHabits.map((h) => {
       const checked = isChecked(h.id, todayKey());
       return `
@@ -471,34 +525,26 @@
   }
 
   function renderSupplements() {
-    const modePlan = plan[weekMode] || {};
-    const headCells = dayHeaderCells();
-    const planningRows = supplements.map((entry) => {
-      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][entry.id]).length;
-      const cells = WEEK_DAYS.map((d) => {
-        const on = Boolean(modePlan[d] && modePlan[d][entry.id]);
-        return `<div class="wk-cell ${on ? 'on' : ''}" data-h="${entry.id}" data-d="${d}" data-m="${weekMode}" role="button" aria-label="${esc(entry.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
-      }).join('');
-      return `
-      <div class="wk-row" style="--habit-color:${COLORS[4]}">
-        <div class="wk-name">
-          <span class="nm">💊 ${esc(entry.name)}</span>
-          <span class="cnt">${count}/7</span>
-          <span class="cnt">${esc(entry.dose)} · ${esc(entry.moment)}</span>
-        </div>
-        ${cells}
-      </div>`;
-    }).join('');
+    if (supplements.length === 0) {
+      main.innerHTML = `
+        <div class="empty-state">
+          <div class="big">💊</div>
+          <h2>Aucun complément alimentaire</h2>
+          <p>Appuyez sur <strong>+</strong> pour ajouter votre premier complément. Les prochaines prises seront calculées automatiquement.</p>
+        </div>`;
+      return;
+    }
     const cards = supplements.map((entry) => {
-      const planned = WEEK_DAYS.filter((d) =>
-        (plan.avec[d] && plan.avec[d][entry.id]) || (plan.sans[d] && plan.sans[d][entry.id])).length;
+      const nextDates = nextSupplementDates(entry, 3).map(formatDateKey).join(' · ');
+      const dueToday = isSupplementDue(entry, todayKey());
       return `
       <div class="manage-card">
         <div class="habit-info">
-          <div class="habit-name">💊 ${esc(entry.name)}</div>
+          <div class="habit-name">💊 ${esc(entry.name)} ${dueToday ? '<span class="day-today-badge">Aujourd’hui</span>' : ''}</div>
           <div class="habit-meta">
             <span>${esc(entry.dose)} · ${esc(entry.moment)}</span>
-            <span>${planned} jour${planned > 1 ? 's' : ''} par semaine</span>
+            <span>Tous les ${entry.frequencyDays} jour${entry.frequencyDays > 1 ? 's' : ''}</span>
+            <span>Prochaines prises : ${esc(nextDates)}</span>
           </div>
         </div>
         <div class="manage-actions">
@@ -508,19 +554,10 @@
       </div>`;
     }).join('');
     main.innerHTML = `
-      <h2 class="today-habits-title">Planning des compléments</h2>
-      <div class="week-table">
-        <div class="wk-row wk-header">
-          <div class="wk-head-cell name-col">Complément</div>
-          ${headCells}
-        </div>
-        ${planningRows}
-      </div>
-      ${supplements.length === 0 ? '<p class="day-empty">Ajoutez un complément pour le planifier.</p>' : ''}
-      <h2 class="today-habits-title">Mes compléments</h2>
-      ${cards || '<p class="day-empty">Aucun complément alimentaire</p>'}
+      <h2 class="today-habits-title">Calendrier automatique</h2>
+      ${cards}
       <button type="button" class="btn primary sport-add" data-supplement-add="1">＋ Écrire un complément</button>
-      <p class="wk-help">Touchez une case pour planifier ce complément et cochez-la dans <strong>Aujourd’hui</strong> pour enregistrer la prise.</p>`;
+      <p class="wk-help">Choisissez la fréquence et la date de début de chaque complément. Les prochaines prises sont calculées automatiquement.</p>`;
   }
 
   /* ===== Dialog sport ===== */
@@ -553,6 +590,8 @@
     supplementName.value = entry ? entry.name : '';
     supplementDose.value = entry ? entry.dose : '';
     supplementMoment.value = entry ? entry.moment : '';
+    supplementFrequency.value = entry && entry.frequencyDays ? entry.frequencyDays : 1;
+    supplementStartDate.value = entry && entry.startDate ? entry.startDate : todayKey();
     supplementDeleteBtn.classList.toggle('hidden', !entry);
     supplementDialog.showModal();
     supplementName.focus();
@@ -705,10 +744,12 @@
     const name = supplementName.value.trim();
     const dose = supplementDose.value.trim();
     const moment = supplementMoment.value.trim();
-    if (!name || !dose || !moment) return;
+    const frequencyDays = Math.min(365, Math.max(1, parseInt(supplementFrequency.value, 10) || 1));
+    const startDate = supplementStartDate.value || todayKey();
+    if (!name || !dose || !moment || !startDate) return;
     if (supplementEditingId) {
       const entry = supplements.find((item) => item.id === supplementEditingId);
-      if (entry) Object.assign(entry, { name, dose, moment });
+      if (entry) Object.assign(entry, { name, dose, moment, frequencyDays, startDate });
       showToast('Complément mis à jour');
     } else {
       supplements.push({
@@ -716,6 +757,8 @@
         name,
         dose,
         moment,
+        frequencyDays,
+        startDate,
         createdAt: todayKey(),
       });
       showToast('Complément ajouté 🎉');
