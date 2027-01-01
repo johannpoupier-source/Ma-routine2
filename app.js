@@ -480,6 +480,24 @@
         </div>`;
       return;
     }
+    const modePlan = plan[weekMode] || {};
+    const headCells = dayHeaderCells();
+    const planningRows = supplements.map((entry) => {
+      const count = WEEK_DAYS.filter((d) => modePlan[d] && modePlan[d][entry.id]).length;
+      const cells = WEEK_DAYS.map((d) => {
+        const on = Boolean(modePlan[d] && modePlan[d][entry.id]);
+        return `<div class="wk-cell ${on ? 'on' : ''}" data-h="${entry.id}" data-d="${d}" data-m="${weekMode}" role="button" aria-label="${esc(entry.name)} le ${DAYS_FR[d]}"><span class="cell-dot">${on ? '✓' : ''}</span></div>`;
+      }).join('');
+      return `
+      <div class="wk-row" style="--habit-color:${COLORS[4]}">
+        <div class="wk-name">
+          <span class="nm">💊 ${esc(entry.name)}</span>
+          <span class="cnt">${count}/7</span>
+          <span class="cnt">${esc(entry.dose)} · ${esc(entry.moment)}</span>
+        </div>
+        ${cells}
+      </div>`;
+    }).join('');
     const cards = supplements.map((entry) => {
       const planned = WEEK_DAYS.filter((d) =>
         (plan.avec[d] && plan.avec[d][entry.id]) || (plan.sans[d] && plan.sans[d][entry.id])).length;
@@ -499,9 +517,21 @@
       </div>`;
     }).join('');
     main.innerHTML = `
+      <div class="seg">
+        <button type="button" class="seg-btn ${weekMode === 'avec' ? 'active' : ''}" data-week-mode="avec">Avec les enfants</button>
+        <button type="button" class="seg-btn ${weekMode === 'sans' ? 'active' : ''}" data-week-mode="sans">Sans les enfants</button>
+      </div>
+      <div class="week-table">
+        <div class="wk-row wk-header">
+          <div class="wk-head-cell name-col">Complément</div>
+          ${headCells}
+        </div>
+        ${planningRows}
+      </div>
+      <h2 class="today-habits-title">Mes compléments</h2>
       ${cards}
       <button type="button" class="btn primary sport-add" data-supplement-add="1">＋ Écrire un complément</button>
-      <p class="wk-help">Planifiez vos compléments dans l’onglet <strong>Semaine</strong> et cochez-les dans <strong>Aujourd’hui</strong>.</p>`;
+      <p class="wk-help">Touchez une case pour planifier ce complément et cochez-la dans <strong>Aujourd’hui</strong> pour enregistrer la prise.</p>`;
   }
 
   /* ===== Dialog sport ===== */
