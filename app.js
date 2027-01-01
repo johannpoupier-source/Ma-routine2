@@ -309,12 +309,8 @@
     return parts.join(' · ');
   }
 
-  function renderSport() {
-    const today = new Date().getDay();
-
-    const dayCards = WEEK_DAYS.map((d, i) => {
-      const list = Array.isArray(sportEntries[d]) ? sportEntries[d] : [];
-      const rows = list.map((en) => `
+  function sportEntryRows(day, list) {
+    return list.map((en) => `
         <div class="entry-row">
           <div class="entry-info">
             <span class="entry-name">🏋️ ${esc(en.name)}</span>
@@ -322,10 +318,34 @@
             ${en.tip ? `<span class="entry-tip">${esc(en.tip)}</span>` : ''}
           </div>
           <div class="entry-actions">
-            <button type="button" class="icon-btn" data-sport-entry-edit="1" data-day="${d}" data-id="${en.id}" aria-label="Modifier">✏️</button>
-            <button type="button" class="icon-btn" data-sport-entry-del="1" data-day="${d}" data-id="${en.id}" aria-label="Supprimer">🗑️</button>
+            <button type="button" class="icon-btn" data-sport-entry-edit="1" data-day="${day}" data-id="${en.id}" aria-label="Modifier">✏️</button>
+            <button type="button" class="icon-btn" data-sport-entry-del="1" data-day="${day}" data-id="${en.id}" aria-label="Supprimer">🗑️</button>
           </div>
         </div>`).join('');
+  }
+
+  function renderTodaySport() {
+    const today = new Date().getDay();
+    const list = Array.isArray(sportEntries[today]) ? sportEntries[today] : [];
+    const focus = SPORT_DAY_FOCUS[today] ? `<p class="day-focus">${esc(SPORT_DAY_FOCUS[today])}</p>` : '';
+    return `
+      <section class="today-sport">
+        <div class="today-sport-head">
+          <span aria-hidden="true">🏋️</span>
+          <h2>Séance du jour</h2>
+          <span class="today-sport-day">${DAY_NAMES[today]}</span>
+        </div>
+        ${focus}
+        ${list.length ? `<div class="entry-list">${sportEntryRows(today, list)}</div>` : '<p class="day-empty">Repos ou rien de prévu</p>'}
+      </section>`;
+  }
+
+  function renderSport() {
+    const today = new Date().getDay();
+
+    const dayCards = WEEK_DAYS.map((d, i) => {
+      const list = Array.isArray(sportEntries[d]) ? sportEntries[d] : [];
+      const rows = sportEntryRows(d, list);
       const focus = SPORT_DAY_FOCUS[d] ? `<p class="day-focus">${esc(SPORT_DAY_FOCUS[d])}</p>` : '';
       return `
       <div class="day-card ${d === today ? 'today' : ''}">
@@ -356,8 +376,11 @@
   }
 
   function renderToday() {
+    const todaySport = renderTodaySport();
     if (habits.length === 0) {
       main.innerHTML = `
+        ${todaySport}
+        <h2 class="today-habits-title">Vos habitudes</h2>
         <div class="empty-state">
           <div class="big">🌱</div>
           <h2>Commencez votre routine</h2>
@@ -381,6 +404,8 @@
         </div>`;
     }).join('');
     main.innerHTML = `
+      ${todaySport}
+      <h2 class="today-habits-title">Vos habitudes</h2>
       <div class="progress-wrap">
         <div class="progress-label">${done} / ${habits.length} habitude${habits.length > 1 ? 's' : ''} complétée${done > 1 ? 's' : ''} · ${pct}%</div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
