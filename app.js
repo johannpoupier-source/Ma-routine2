@@ -5,6 +5,7 @@
   const CHECKS_KEY = 'ma-routine-checks';
   const PLAN_KEY = 'ma-routine-plan';
   const SPORT_ENTRIES_KEY = 'ma-routine-sport-entries';
+  const SPORT_PROGRAMME_IMPORT_KEY = 'ma-routine-sport-programme-v1';
   const SUNDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
   const DAYS_FR = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
@@ -13,6 +14,77 @@
   const COLORS = ['#7c5cfc', '#4dd9a6', '#ff9f43', '#ff6b7a', '#4db8ff', '#f472b6'];
   const DAY_COLORS = ['#7c5cfc', '#4db8ff', '#4dd9a6', '#ff9f43', '#ff6b7a', '#f472b6', '#ffd166'];
   const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+
+  const SPORT_DAY_FOCUS = {
+    5: 'Pectoraux, Épaules, Triceps & Abdos',
+    6: 'Dos, Arrière d’épaule & Biceps',
+    0: 'Jambes complètes : Quadriceps, Ischios, Fessiers & Mollets',
+    1: 'Épaules, Bras & Abdos complets',
+  };
+
+  const SPORT_PROGRAMME = {
+    5: [
+      { id: 'prise-de-masse-5-1', name: 'Développé assis machine (Chest Press)', sets: 4, reps: '8–10', rest: '2 min', tip: 'Omoplates serrées, poignées milieu pecs' },
+      { id: 'prise-de-masse-5-2', name: 'Développé incliné machine', sets: 3, reps: '10–12', rest: '2 min', tip: 'Siège réglé bas pour cibler le haut des pecs' },
+      { id: 'prise-de-masse-5-3', name: 'Écartés machine (Pec Deck)', sets: 3, reps: '12–15', rest: '1 min 15', tip: 'Coudes légèrement fléchis, serre au centre' },
+      { id: 'prise-de-masse-5-4', name: 'Développé épaules machine', sets: 3, reps: '8–10', rest: '2 min', tip: 'Dos collé au dossier, ne cambre pas' },
+      { id: 'prise-de-masse-5-5', name: 'Élévations latérales poulie basse', sets: 3, reps: '12–15 / bras', rest: '1 min 15', tip: 'Monte jusqu’à l’horizontale, épaules basses' },
+      { id: 'prise-de-masse-5-6', name: 'Extensions triceps poulie haute', sets: 4, reps: '10–12', rest: '1 min 15', tip: 'Coudes fixes collés aux côtes (corde/barre V)' },
+      { id: 'prise-de-masse-5-7', name: 'Crunch poulie haute (à genoux)', sets: 3, reps: '12–15', rest: '1 min', tip: 'Enroule le haut du buste, hanches fixes' },
+    ],
+    6: [
+      { id: 'prise-de-masse-6-1', name: 'Tirage vertical poulie haute (large)', sets: 4, reps: '8–10', rest: '2 min', tip: 'Poitrine sortie, barre en haut des pecs' },
+      { id: 'prise-de-masse-6-2', name: 'Tirage horizontal poulie basse (serré)', sets: 4, reps: '8–10', rest: '2 min', tip: 'Dos droit, tire les coudes vers l’arrière' },
+      { id: 'prise-de-masse-6-3', name: 'Rowing unilatéral machine / poulie', sets: 3, reps: '10–12 / bras', rest: '1 min 15', tip: 'Contrôle l’étirement vers l’avant' },
+      { id: 'prise-de-masse-6-4', name: 'Écartés inversés (Pec Deck inversé)', sets: 3, reps: '12–15', rest: '1 min 15', tip: 'Cible l’arrière d’épaule, sans à-coup' },
+      { id: 'prise-de-masse-6-5', name: 'Curl biceps poulie basse (barre)', sets: 3, reps: '10–12', rest: '1 min 15', tip: 'Coudes fixes le long du corps' },
+      { id: 'prise-de-masse-6-6', name: 'Curl biceps pupitre machine', sets: 3, reps: '10–12', rest: '1 min 15', tip: 'Bras bien calés, descente lente' },
+    ],
+    0: [
+      { id: 'prise-de-masse-0-1', name: 'Presse à cuisses', sets: 4, reps: '8–10', rest: '2 min', tip: 'Pieds largeur d’épaules, bas du dos collé' },
+      { id: 'prise-de-masse-0-2', name: 'Leg curl allongé ou assis (ischios)', sets: 4, reps: '10–12', rest: '1 min 15', tip: 'Genou aligné avec l’axe de la machine' },
+      { id: 'prise-de-masse-0-3', name: 'Hack Squat ou Hip Thrust machine', sets: 3, reps: '10–12', rest: '2 min', tip: 'Pousse fort dans les talons' },
+      { id: 'prise-de-masse-0-4', name: 'Leg extension (quadriceps)', sets: 3, reps: '12–15', rest: '1 min 15', tip: 'Pause d’1 seconde, jambes tendues en haut' },
+      { id: 'prise-de-masse-0-5', name: 'Adducteurs ou Abducteurs assis', sets: 3, reps: 15, rest: '1 min 15', tip: 'Amplitude complète et contrôlée' },
+      { id: 'prise-de-masse-0-6', name: 'Extensions mollets (presse / assis)', sets: 4, reps: '12–15', rest: '1 min 15', tip: 'Étire bien le talon en bas, monte à fond' },
+    ],
+    1: [
+      { id: 'prise-de-masse-1-1', name: 'Élévations latérales machine / poulie', sets: 4, reps: '12–15', rest: '1 min 30', tip: 'Sans hausser les trapèzes' },
+      { id: 'prise-de-masse-1-2', name: 'Oiseau poulie haute (câbles croisés)', sets: 3, reps: '12–15', rest: '1 min 30', tip: 'Ouvre les bras vers l’arrière et le bas' },
+      { id: 'prise-de-masse-1-3', name: 'Extensions triceps nuque poulie (corde)', sets: 4, reps: '10–12', rest: '1 min 30', tip: 'Coudes serrés, étire bien l’arrière du bras' },
+      { id: 'prise-de-masse-1-4', name: 'Curl marteau poulie basse (corde)', sets: 4, reps: '10–12', rest: '1 min 30', tip: 'Prise neutre (pouces vers le haut)' },
+      { id: 'prise-de-masse-1-5', name: 'Crunch poulie haute (à genoux)', sets: 3, reps: '12–15', rest: '1 min', tip: 'Expire en contractant les abdos' },
+      { id: 'prise-de-masse-1-6', name: 'Machine à crunch assis', sets: 3, reps: '12–15', rest: '1 min', tip: 'Axe de la machine aligné avec le nombril' },
+      { id: 'prise-de-masse-1-7', name: 'Rotation buste poulie (Woodchopper)', sets: 3, reps: '12 / côté', rest: '1 min', tip: 'Bras tendus, bassin fixe' },
+    ],
+  };
+
+  const SPORT_PROGRAMME_NOTES = [
+    {
+      title: 'Règles d’exécution & progression',
+      items: [
+        'Tempo contrôlé : 1 seconde à la montée / 2 à 3 secondes à la descente.',
+        'Intensité : garde 1 à 2 répétitions en réserve sur les gros mouvements ; va à 0–1 répétition de l’échec sur l’isolation.',
+        'Double progression : note tes charges et augmente le poids d’un cran quand tu valides le maximum de répétitions sur toutes tes séries.',
+      ],
+    },
+    {
+      title: 'Échauffement rapide',
+      items: [
+        'Début de séance (5 min) : 3 min de cardio léger + 2 min de mobilité articulaire ciblée.',
+        '1er exercice : 1 série de 12–15 reps à 35 % de ta charge, puis 1 série de 8–10 reps à 60 % (et 3–5 reps à 80 % si charge lourde).',
+        'Changement de groupe musculaire : 1 série légère (10 reps à 50 %).',
+      ],
+    },
+    {
+      title: 'Nutrition & récupération',
+      items: [
+        'Surplus calorique : +250 à 350 kcal/jour (objectif : +0,25 à +0,5 kg par semaine).',
+        'Protéines : 1,6 à 2 g par kilo de poids de corps chaque jour.',
+        'Hydratation & sommeil : 2 à 2,5 L d’eau par jour et 7 à 8 h de sommeil.',
+      ],
+    },
+  ];
 
   let habits = load(HABITS_KEY, []);
   let checks = load(CHECKS_KEY, {});
@@ -44,6 +116,8 @@
   const sportSets = document.getElementById('sportSets');
   const sportReps = document.getElementById('sportReps');
   const sportWeight = document.getElementById('sportWeight');
+  const sportRest = document.getElementById('sportRest');
+  const sportTip = document.getElementById('sportTip');
   const sportDeleteBtn = document.getElementById('sportDeleteBtn');
   const sportCancelBtn = document.getElementById('sportCancelBtn');
 
@@ -61,6 +135,27 @@
     localStorage.setItem(CHECKS_KEY, JSON.stringify(checks));
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
     localStorage.setItem(SPORT_ENTRIES_KEY, JSON.stringify(sportEntries));
+  }
+
+  function importSportProgramme() {
+    if (load(SPORT_PROGRAMME_IMPORT_KEY, false)) return;
+    if (!sportEntries || typeof sportEntries !== 'object') sportEntries = {};
+    const existingIds = new Set();
+    Object.values(sportEntries).forEach((entries) => {
+      if (Array.isArray(entries)) entries.forEach((entry) => existingIds.add(entry.id));
+    });
+    Object.entries(SPORT_PROGRAMME).forEach(([day, entries]) => {
+      const dayEntries = Array.isArray(sportEntries[day]) ? sportEntries[day] : [];
+      entries.forEach((entry) => {
+        if (!existingIds.has(entry.id)) {
+          dayEntries.push({ ...entry });
+          existingIds.add(entry.id);
+        }
+      });
+      sportEntries[day] = dayEntries;
+    });
+    localStorage.setItem(SPORT_ENTRIES_KEY, JSON.stringify(sportEntries));
+    localStorage.setItem(SPORT_PROGRAMME_IMPORT_KEY, 'true');
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -203,7 +298,13 @@
   }
 
   function entryMeta(en) {
-    const parts = [`${en.sets} série${en.sets > 1 ? 's' : ''} × ${en.reps} répétition${en.reps > 1 ? 's' : ''}`];
+    const repParts = String(en.reps).split('/');
+    const repValue = repParts[0].trim();
+    const repSuffix = repParts.slice(1).join('/').trim();
+    const numericReps = parseInt(repValue, 10);
+    const repWord = numericReps > 1 || repValue.includes('–') || repValue.includes('-') ? 'répétitions' : 'répétition';
+    const parts = [`${en.sets} série${en.sets > 1 ? 's' : ''} × ${repValue} ${repWord}${repSuffix ? ` / ${repSuffix}` : ''}`];
+    if (en.rest) parts.push(`Repos : ${en.rest}`);
     if (en.weight) parts.push(`${en.weight} kg`);
     return parts.join(' · ');
   }
@@ -212,18 +313,20 @@
     const today = new Date().getDay();
 
     const dayCards = WEEK_DAYS.map((d, i) => {
-      const list = sportEntries[d] || [];
+      const list = Array.isArray(sportEntries[d]) ? sportEntries[d] : [];
       const rows = list.map((en) => `
         <div class="entry-row">
           <div class="entry-info">
             <span class="entry-name">🏋️ ${esc(en.name)}</span>
-            <span class="entry-meta">${entryMeta(en)}</span>
+            <span class="entry-meta">${esc(entryMeta(en))}</span>
+            ${en.tip ? `<span class="entry-tip">${esc(en.tip)}</span>` : ''}
           </div>
           <div class="entry-actions">
             <button type="button" class="icon-btn" data-sport-entry-edit="1" data-day="${d}" data-id="${en.id}" aria-label="Modifier">✏️</button>
             <button type="button" class="icon-btn" data-sport-entry-del="1" data-day="${d}" data-id="${en.id}" aria-label="Supprimer">🗑️</button>
           </div>
         </div>`).join('');
+      const focus = SPORT_DAY_FOCUS[d] ? `<p class="day-focus">${esc(SPORT_DAY_FOCUS[d])}</p>` : '';
       return `
       <div class="day-card ${d === today ? 'today' : ''}">
         <div class="day-card-head">
@@ -231,14 +334,25 @@
           <span class="day-name">${DAY_NAMES[d]}</span>
           <button type="button" class="day-add-btn" data-sport-day-add="${d}" aria-label="Ajouter un exercice le ${DAY_NAMES[d]}">＋</button>
         </div>
+        ${focus}
         ${list.length ? `<div class="entry-list">${rows}</div>` : '<p class="day-empty">Repos ou rien de prévu</p>'}
       </div>`;
     }).join('');
 
+    const programmeNotes = SPORT_PROGRAMME_NOTES.map((section) => `
+      <div class="programme-note">
+        <h3>${esc(section.title)}</h3>
+        <ul>${section.items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>
+      </div>`).join('');
+
     main.innerHTML = `
       ${dayCards}
       <button type="button" class="btn primary sport-add" data-sport-add="1">＋ Écrire un exercice</button>
-      <p class="wk-help">Touchez ＋ sur un jour pour écrire un exercice avec ses séries, répétitions et poids. La routine est la même toutes les semaines.</p>`;
+      <details class="programme-notes">
+        <summary>Programme prise de masse : règles, échauffement et nutrition</summary>
+        ${programmeNotes}
+      </details>
+      <p class="wk-help">Touchez ＋ sur un jour pour écrire un exercice avec ses séries, répétitions, repos et poids. La routine est la même toutes les semaines.</p>`;
   }
 
   function renderToday() {
@@ -372,6 +486,8 @@
     sportSets.value = entry ? entry.sets : '';
     sportReps.value = entry ? entry.reps : '';
     sportWeight.value = entry && entry.weight ? entry.weight : '';
+    sportRest.value = entry && entry.rest ? entry.rest : '';
+    sportTip.value = entry && entry.tip ? entry.tip : '';
     sportDeleteBtn.classList.toggle('hidden', !entry);
     sportDialog.showModal();
     sportName.focus();
@@ -473,14 +589,16 @@
   sportForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = sportName.value.trim();
-    if (!name) return;
+    const reps = sportReps.value.trim();
+    if (!name || !reps) return;
     const sets = Math.min(30, Math.max(1, parseInt(sportSets.value, 10) || 1));
-    const reps = Math.min(200, Math.max(1, parseInt(sportReps.value, 10) || 1));
     const weight = sportWeight.value !== '' ? Math.max(0, parseFloat(sportWeight.value)) : null;
-    if (!sportEntries[sportDayRef]) sportEntries[sportDayRef] = [];
+    const rest = sportRest.value.trim() || null;
+    const tip = sportTip.value.trim() || null;
+    if (!Array.isArray(sportEntries[sportDayRef])) sportEntries[sportDayRef] = [];
     if (sportEditingId) {
       const entry = sportEntries[sportDayRef].find((en) => en.id === sportEditingId);
-      if (entry) Object.assign(entry, { name, sets, reps, weight });
+      if (entry) Object.assign(entry, { name, sets, reps, weight, rest, tip });
       showToast('Exercice mis à jour');
     } else {
       sportEntries[sportDayRef].push({
@@ -489,6 +607,8 @@
         sets,
         reps,
         weight,
+        rest,
+        tip,
       });
       showToast('Exercice ajouté 🎉');
     }
@@ -594,5 +714,6 @@
     toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
   }
 
+  importSportProgramme();
   render();
 })();
