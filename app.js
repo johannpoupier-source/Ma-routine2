@@ -5,6 +5,7 @@
   const CHECKS_KEY = 'ma-routine-checks';
   const PLAN_KEY = 'ma-routine-plan';
   const SPORT_ENTRIES_KEY = 'ma-routine-sport-entries';
+  const SUPPLEMENT_ENTRIES_KEY = 'ma-routine-supplement-entries';
   const SPORT_PROGRAMME_IMPORT_KEY = 'ma-routine-sport-programme-v1';
   const SUNDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
@@ -93,6 +94,9 @@
   let sportEntries = load(SPORT_ENTRIES_KEY, {});
   let sportDayRef = new Date().getDay();
   let sportEditingId = null;
+  let supplementEntries = load(SUPPLEMENT_ENTRIES_KEY, {});
+  let supplementDayRef = new Date().getDay();
+  let supplementEditingId = null;
   let view = 'today';
   let editingId = null;
   let draftEmoji = EMOJIS[0];
@@ -120,6 +124,14 @@
   const sportTip = document.getElementById('sportTip');
   const sportDeleteBtn = document.getElementById('sportDeleteBtn');
   const sportCancelBtn = document.getElementById('sportCancelBtn');
+  const supplementDialog = document.getElementById('supplementDialog');
+  const supplementDialogTitle = document.getElementById('supplementDialogTitle');
+  const supplementForm = document.getElementById('supplementForm');
+  const supplementName = document.getElementById('supplementName');
+  const supplementDose = document.getElementById('supplementDose');
+  const supplementMoment = document.getElementById('supplementMoment');
+  const supplementDeleteBtn = document.getElementById('supplementDeleteBtn');
+  const supplementCancelBtn = document.getElementById('supplementCancelBtn');
 
   function load(key, fallback) {
     try {
@@ -135,6 +147,7 @@
     localStorage.setItem(CHECKS_KEY, JSON.stringify(checks));
     localStorage.setItem(PLAN_KEY, JSON.stringify(plan));
     localStorage.setItem(SPORT_ENTRIES_KEY, JSON.stringify(sportEntries));
+    localStorage.setItem(SUPPLEMENT_ENTRIES_KEY, JSON.stringify(supplementEntries));
   }
 
   function importSportProgramme() {
@@ -203,29 +216,10 @@
     return streak;
   }
 
-  function rateOver(habitId, days) {
-    const start = new Date();
-    start.setDate(start.getDate() - (days - 1));
-    let done = 0;
-    const end = new Date();
-    for (const d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
-      if (isChecked(habitId, dateKey(d))) done += 1;
-    }
-    return done / days;
-  }
-
-  function bestStreak() {
-    return habits.reduce((max, h) => Math.max(max, streakOf(h.id)), 0);
-  }
-
-  function todayDoneCount() {
-    return habits.filter((h) => isChecked(h.id, todayKey())).length;
-  }
-
   /* ===== Rendu ===== */
 
   function render() {
-    const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', sport: 'Ma routine sportive', stats: 'Statistiques' };
+    const titles = { today: "Aujourd'hui", habits: 'Mes habitudes', week: 'Ma semaine', sport: 'Ma routine sportive', supplements: 'Compléments alimentaires' };
     if (view === 'week') viewTitle.textContent = weekMode === 'avec' ? 'Semaine avec enfants' : 'Semaine sans enfants';
     else viewTitle.textContent = titles[view];
 
@@ -235,7 +229,7 @@
     else if (view === 'habits') renderManage();
     else if (view === 'week') renderWeek();
     else if (view === 'sport') renderSport();
-    else renderStats();
+    else renderSupplements();
 
     document.querySelectorAll('.tab').forEach((t) => {
       t.classList.toggle('active', t.dataset.view === view);
@@ -429,59 +423,40 @@
     }).join('');
   }
 
-  function renderStats() {
-    if (habits.length === 0) {
-      main.innerHTML = `
-        <div class="empty-state">
-          <div class="big">📊</div>
-          <h2>Pas encore de données</h2>
-          <p>Créez une habitude et cochez-la quelques jours pour voir vos statistiques.</p>
-        </div>`;
-      return;
-    }
-    const grid = [];
-    const now = new Date();
-    for (let i = 6; i >= 0; i -= 1) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      grid.push(d);
-    }
-    const dayColumns = [...grid].sort(
-      (a, b) => (a.getDay() === 0 ? 7 : a.getDay()) - (b.getDay() === 0 ? 7 : b.getDay()),
-    );
+  function supplementEntryRows(day, list) {
+    return list.map((entry) => `
+      <div class="entry-row">
+        <div class="entry-info">
+          <span class="entry-name">💊 ${esc(entry.name)}</span>
+          <span class="entry-meta">${esc(entry.dose)} · ${esc(entry.moment)}</span>
+        </div>
+        <div class="entry-actions">
+          <button type="button" class="icon-btn" data-supplement-entry-edit="1" data-day="${day}" data-id="${entry.id}" aria-label="Modifier">✏️</button>
+          <button type="button" class="icon-btn" data-supplement-entry-del="1" data-day="${day}" data-id="${entry.id}" aria-label="Supprimer">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
 
-    const habitBlocks = habits.map((h) => {
-      const rate = Math.round(rateOver(h.id, 30) * 100);
-      const streak = streakOf(h.id);
-      const cells = dayColumns.map((d) => {
-        const on = isChecked(h.id, dateKey(d));
-        return `<div class="week-day">
-            <div class="dot ${on ? 'on' : ''}" style="${on ? `background:${h.color};border-color:${h.color}` : ''}">${on ? '✓' : ''}</div>
-            <div class="lbl">${DAYS_FR[d.getDay()]}</div>
-          </div>`;
-      }).join('');
+  function renderSupplements() {
+    const today = new Date().getDay();
+    const dayCards = WEEK_DAYS.map((d, i) => {
+      const list = Array.isArray(supplementEntries[d]) ? supplementEntries[d] : [];
+      const rows = supplementEntryRows(d, list);
       return `
-        <div class="stat-habit">
-          <div class="stat-habit-head">
-            <span class="name">${h.emoji} ${esc(h.name)}</span>
-            <span class="rate">${rate}% sur 30 jours · 🔥 ${streak}</span>
-          </div>
-          <div class="week-grid">${cells}</div>
-        </div>`;
+      <div class="day-card ${d === today ? 'today' : ''}">
+        <div class="day-card-head">
+          <span class="day-dot" style="background:${DAY_COLORS[i]}"></span>
+          <span class="day-name">${DAY_NAMES[d]}</span>
+          <button type="button" class="day-add-btn" data-supplement-day-add="${d}" aria-label="Ajouter un complément le ${DAY_NAMES[d]}">＋</button>
+        </div>
+        ${list.length ? `<div class="entry-list">${rows}</div>` : '<p class="day-empty">Aucun complément prévu</p>'}
+      </div>`;
     }).join('');
 
     main.innerHTML = `
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-value">${todayDoneCount()}/${habits.length}</div>
-          <div class="stat-label">Aujourd'hui</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value">🔥 ${bestStreak()}</div>
-          <div class="stat-label">Meilleure série</div>
-        </div>
-      </div>
-      ${habitBlocks}`;
+      ${dayCards}
+      <button type="button" class="btn primary sport-add" data-supplement-add="1">＋ Écrire un complément</button>
+      <p class="wk-help">Touchez ＋ sur un jour pour écrire un complément avec son nom, sa dose et son moment de prise.</p>`;
   }
 
   /* ===== Dialog sport ===== */
@@ -505,6 +480,24 @@
   function closeSportDialog() {
     sportDialog.close();
     sportEditingId = null;
+  }
+
+  function openSupplementDialog(entry, day) {
+    supplementDayRef = Number(day === undefined || day === null ? new Date().getDay() : day);
+    supplementEditingId = entry ? entry.id : null;
+    supplementDialogTitle.textContent = entry ? 'Modifier le complément' : `Nouveau complément — ${DAY_NAMES[supplementDayRef]}`;
+    document.getElementById('supplementSaveBtn').textContent = entry ? 'Enregistrer' : 'Ajouter';
+    supplementName.value = entry ? entry.name : '';
+    supplementDose.value = entry ? entry.dose : '';
+    supplementMoment.value = entry ? entry.moment : '';
+    supplementDeleteBtn.classList.toggle('hidden', !entry);
+    supplementDialog.showModal();
+    supplementName.focus();
+  }
+
+  function closeSupplementDialog() {
+    supplementDialog.close();
+    supplementEditingId = null;
   }
 
   /* ===== Dialog ===== */
@@ -544,10 +537,12 @@
 
   addBtn.addEventListener('click', () => {
     if (view === 'sport') openSportDialog(null);
+    else if (view === 'supplements') openSupplementDialog(null);
     else openDialog(null);
   });
   cancelBtn.addEventListener('click', closeDialog);
   sportCancelBtn.addEventListener('click', closeSportDialog);
+  supplementCancelBtn.addEventListener('click', closeSupplementDialog);
 
   habitForm.addEventListener('click', (e) => {
     const emojiBtn = e.target.closest('[data-emoji]');
@@ -634,7 +629,66 @@
     render();
   });
 
+  supplementForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = supplementName.value.trim();
+    const dose = supplementDose.value.trim();
+    const moment = supplementMoment.value.trim();
+    if (!name || !dose || !moment) return;
+    if (!Array.isArray(supplementEntries[supplementDayRef])) supplementEntries[supplementDayRef] = [];
+    if (supplementEditingId) {
+      const entry = supplementEntries[supplementDayRef].find((item) => item.id === supplementEditingId);
+      if (entry) Object.assign(entry, { name, dose, moment });
+      showToast('Complément mis à jour');
+    } else {
+      supplementEntries[supplementDayRef].push({
+        id: `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        dose,
+        moment,
+      });
+      showToast('Complément ajouté 🎉');
+    }
+    save();
+    closeSupplementDialog();
+    render();
+  });
+
+  supplementDeleteBtn.addEventListener('click', () => {
+    if (!supplementEditingId) return;
+    supplementEntries[supplementDayRef] = (supplementEntries[supplementDayRef] || []).filter((entry) => entry.id !== supplementEditingId);
+    save();
+    closeSupplementDialog();
+    render();
+  });
+
   main.addEventListener('click', (e) => {
+    if (e.target.closest('[data-supplement-add]')) {
+      openSupplementDialog(null);
+      return;
+    }
+    const supplementDayAdd = e.target.closest('[data-supplement-day-add]');
+    if (supplementDayAdd) {
+      openSupplementDialog(null, supplementDayAdd.dataset.supplementDayAdd);
+      return;
+    }
+    const supplementEntryEdit = e.target.closest('[data-supplement-entry-edit]');
+    if (supplementEntryEdit) {
+      const day = supplementEntryEdit.dataset.day;
+      const entry = (supplementEntries[day] || []).find((item) => item.id === supplementEntryEdit.dataset.id);
+      if (entry) openSupplementDialog(entry, day);
+      return;
+    }
+    const supplementEntryDel = e.target.closest('[data-supplement-entry-del]');
+    if (supplementEntryDel) {
+      const day = supplementEntryDel.dataset.day;
+      if (confirm('Supprimer ce complément ?')) {
+        supplementEntries[day] = (supplementEntries[day] || []).filter((entry) => entry.id !== supplementEntryDel.dataset.id);
+        save();
+        render();
+      }
+      return;
+    }
     if (e.target.closest('[data-sport-add]')) {
       openSportDialog(null);
       return;
